@@ -2,7 +2,7 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipUnit, TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{error::CambiaError, extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipUnit, TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
 use simple_text_decode::DecodedText;
 
 use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
@@ -67,13 +67,13 @@ impl MorituriParserSingle {
 }
 
 impl ParserCombined for MorituriParser {
-    fn parse_combined(&self) -> ParsedLogCombined {
-        let parsed_logs: Vec<ParsedLog> = vec![MorituriParserSingle::new(self.encoded_log.text.trim().to_string()).parse()];
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
+        let parsed_logs: Vec<ParsedLog> = vec![MorituriParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
-        ParsedLogCombined {
+        Ok(ParsedLogCombined {
             parsed_logs,
             encoding: self.encoded_log.orig_encoding.to_string()
-        }
+        })
     }
 }
 
@@ -118,9 +118,9 @@ impl Extractor for MorituriParserSingle {
         }
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
         let captures = READ_OFFSET_CORRECTION.captures(&self.log);
-        captures.and_then(|captures| captures["value"].parse::<i16>().ok())
+        Ok(captures.and_then(|captures| captures["value"].parse::<i16>().ok()))
     }
 
     fn extract_read_mode(&self) -> ReadMode {
@@ -153,7 +153,7 @@ impl Extractor for MorituriParserSingle {
         }
     }
 
-    fn extract_toc(&self) -> Toc {
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
         let mut entries: Vec<TocEntry> = Vec::new();
         let captures_all = TOC.captures_iter(&self.log);
 
@@ -171,10 +171,10 @@ impl Extractor for MorituriParserSingle {
             ));
         }
 
-        Toc::new(TocRaw::new(entries))
+        Ok(Toc::new(TocRaw::new(entries)))
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         self.tracks().iter().map(|track| track.parse_track()).collect()
     }
 }
@@ -224,13 +224,13 @@ impl TrackExtractor for MorituriParserTrack {
         if filename.is_empty() { Vec::new() } else { vec![filename] }
     }
 
-    fn extract_peak_level(&self) -> Option<f64> {
-        self.optional_match::<f64>(&PEAK_LEVEL).map(|val| val / 100.0)
+    fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
+        Ok(self.optional_match::<f64>(&PEAK_LEVEL).map(|val| val / 100.0))
     }
 
-    fn extract_pregap_length(&self) -> Option<Time> {
+    fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
         let captures = PREGAP.captures(&self.raw);
-        captures.map(|captures| Time::from_mm_ss_cs(captures.name("time").unwrap().as_str()))
+        captures.map(|captures| Time::from_mm_ss_cs(captures.name("time").unwrap().as_str())).transpose()
     }
 
     fn extract_extraction_speed(&self) -> Option<f64> {
@@ -244,7 +244,7 @@ impl TrackExtractor for MorituriParserTrack {
         TestAndCopy::new_no_skipzero(test_crc, copy_crc)
     }
 
-    fn extract_ar_info(&self) -> Vec<AccurateRipUnit> {
+    fn extract_ar_info(&self) -> Result<Vec<AccurateRipUnit>, CambiaError> {
         let mut ars: Vec<AccurateRipUnit> = Vec::new();
 
         if let Some(ar_f_raw) = AR_FOUND.captures(&self.raw) {
@@ -256,6 +256,6 @@ impl TrackExtractor for MorituriParserTrack {
             ars.push(AccurateRipUnit::new_eac_notfound());
         }
 
-        ars
+        Ok(ars)
     }
 }

@@ -2,7 +2,7 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{error::CambiaError, extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange}, translate::{Translator, TranslatorCombined}, util::Time};
 use simple_text_decode::DecodedText;
 
 use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
@@ -110,7 +110,7 @@ impl EzcdParserSingle {
         TOC.captures_iter(&self.log).filter_map(|captures| {
             let num = captures["track"].parse::<u8>().ok()?;
             let rest = &captures["rest"];
-            let pregap = PREGAP.captures(rest).map(|pregap| Time::from_mm_ss_ff(&pregap["time"]));
+            let pregap = PREGAP.captures(rest).and_then(|pregap| Time::from_mm_ss_ff(&pregap["time"]).ok());
             let preemphasis = PREEMPHASIS.captures(rest).map(|preemphasis| &preemphasis["value"] != "No");
             Some((num, pregap, preemphasis))
         }).collect()
@@ -135,13 +135,13 @@ impl EzcdParserSingle {
 }
 
 impl ParserCombined for EzcdParser {
-    fn parse_combined(&self) -> ParsedLogCombined {
-        let parsed_logs: Vec<ParsedLog> = vec![EzcdParserSingle::new(self.encoded_log.text.trim().to_string()).parse()];
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
+        let parsed_logs: Vec<ParsedLog> = vec![EzcdParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
-        ParsedLogCombined {
+        Ok(ParsedLogCombined {
             parsed_logs,
             encoding: self.encoded_log.orig_encoding.to_string()
-        }
+        })
     }
 }
 
@@ -192,8 +192,8 @@ impl Extractor for EzcdParserSingle {
         }
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
-        self.optional_match::<i16>(&READ_OFFSET)
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
+        Ok(self.optional_match::<i16>(&READ_OFFSET))
     }
 
     fn extract_accurate_stream(&self) -> Quartet {
@@ -284,7 +284,7 @@ impl Extractor for EzcdParserSingle {
         }
     }
 
-    fn extract_toc(&self) -> Toc {
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
         let entries: Vec<TocEntry> = TOC.captures_iter(&self.log).filter_map(|captures| {
             let start_sector = captures["start_sector"].parse::<u32>().ok()?;
             let end_sector = captures["end_sector"].parse::<u32>().ok()?;
@@ -297,10 +297,10 @@ impl Extractor for EzcdParserSingle {
             ))
         }).collect();
 
-        Toc::new(TocRaw::new(entries))
+        Ok(Toc::new(TocRaw::new(entries)))
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         self.tracks().iter().map(|track| track.parse_track()).collect()
     }
 }
@@ -346,8 +346,8 @@ impl TrackExtractor for EzcdParserTrack {
         if filename.is_empty() { Vec::new() } else { vec![filename] }
     }
 
-    fn extract_pregap_length(&self) -> Option<Time> {
-        self.pregap
+    fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
+        Ok(self.pregap)
     }
 
     fn extract_preemphasis(&self) -> Option<bool> {
@@ -358,7 +358,7 @@ impl TrackExtractor for EzcdParserTrack {
         TestAndCopy::new_no_skipzero(self.string_match(&TEST_CRC), self.string_match(&COPY_CRC))
     }
 
-    fn extract_errors(&self) -> TrackError {
+    fn extract_errors(&self) -> Result<TrackError, CambiaError> {
         let mut sectors: Vec<(&str, u32)> = Vec::new();
 
         for captures in SECTOR_ERROR.captures_iter(&self.raw) {
@@ -375,7 +375,7 @@ impl TrackExtractor for EzcdParserTrack {
 
         let errors = |error_type: &str| error_data(sectors.iter().filter(|(kind, _)| *kind == error_type).map(|(_, pos)| *pos).collect());
 
-        TrackError::new_ezcd(errors("Read"), errors("Synchronization"), errors("Data"), errors("CRC"))
+        Ok(TrackError::new_ezcd(errors("Read"), errors("Synchronization"), errors("Data"), errors("CRC")))
     }
 }
 

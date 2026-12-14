@@ -3,7 +3,7 @@ mod whipper_yaml;
 use regex::Regex;
 use sha2::{Sha256, Digest};
 
-use crate::{extract::{Extractor, Gap, MediaType, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{error::CambiaError, extract::{Extractor, Gap, MediaType, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
 use simple_text_decode::DecodedText;
 
 use self::whipper_yaml::{WhipperLogYaml, WhipperTrackEntry, ReleaseInfoUnion};
@@ -75,13 +75,13 @@ impl<'a> WhipperParserTrack<'a> {
 }
 
 impl ParserCombined for WhipperParser {
-    fn parse_combined(&self) -> ParsedLogCombined {
-        let parsed_logs: Vec<ParsedLog> = vec![WhipperParserSingle::new(self.encoded_log.text.trim().to_string()).parse()];
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
+        let parsed_logs: Vec<ParsedLog> = vec![WhipperParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
-        ParsedLogCombined {
+        Ok(ParsedLogCombined {
             parsed_logs,
             encoding: self.encoded_log.orig_encoding.to_string()
-        }
+        })
     }
 }
 
@@ -119,8 +119,8 @@ impl Extractor for WhipperParserSingle {
         }
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
-        Some(self.yaml.ripping_phase_info.read_offset)
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
+        Ok(Some(self.yaml.ripping_phase_info.read_offset))
     }
 
     fn extract_language(&self) -> String {
@@ -167,14 +167,14 @@ impl Extractor for WhipperParserSingle {
         }
     }
 
-    fn extract_toc(&self) -> Toc {
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
         let mut entries: Vec<TocEntry> = Vec::new();
 
         for (k, v) in &self.yaml.toc {
             entries.push(TocEntry::new(
                 *k,
-                Time::from_mm_ss(&v.start),
-                Time::from_mm_ss(&v.length),
+                Time::from_mm_ss(&v.start)?,
+                Time::from_mm_ss(&v.length)?,
                 v.start_sector,
                 v.end_sector,
             ));
@@ -182,17 +182,17 @@ impl Extractor for WhipperParserSingle {
 
         entries.sort_by_key(|e| e.track);
 
-        Toc::new(TocRaw::new(entries))
+        Ok(Toc::new(TocRaw::new(entries)))
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         let mut tracks: Vec<TrackEntry> = Vec::new();
         
         for (num, track) in &self.yaml.tracks {
-            tracks.push(WhipperParserTrack::new(num.to_owned().try_into().unwrap_or_default(), track).parse_track());
+            tracks.push(WhipperParserTrack::new(num.to_owned().try_into().unwrap_or_default(), track).parse_track()?);
         }
 
-        tracks
+        Ok(tracks)
     }
 }
 
@@ -237,12 +237,12 @@ impl<'a> TrackExtractor for WhipperParserTrack<'a> {
         if self.yaml.filename.is_empty() { Vec::new() } else { vec![self.yaml.filename.clone()] }
     }
 
-    fn extract_peak_level(&self) -> Option<f64> {
-        Some(self.yaml.peak_level)
+    fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
+        Ok(Some(self.yaml.peak_level))
     }
 
-    fn extract_pregap_length(&self) -> Option<Time> {
-        self.yaml.pregap.clone().map(|p| Time::from_mm_ss_cs(p.as_str()))
+    fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
+        self.yaml.pregap.as_deref().map(Time::from_mm_ss_cs).transpose()
     }
 
     fn extract_extraction_speed(&self) -> Option<f64> {

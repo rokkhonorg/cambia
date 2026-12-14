@@ -5,7 +5,7 @@ use std::{collections::{HashMap, HashSet}, iter::zip, str::FromStr};
 use regex::{Regex, RegexBuilder};
 use base64::{Engine as _, engine::GeneralPurpose, engine::general_purpose::PAD, alphabet::Alphabet};
 
-use crate::{extract::{Extractor, Gap, MediaType, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipConfidenceTotal, AccurateRipOffset, AccurateRipUnit, TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{error::CambiaError, extract::{Extractor, Gap, MediaType, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipConfidenceTotal, AccurateRipOffset, AccurateRipUnit, TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange}, translate::{Translator, TranslatorCombined}, util::{parse_value, Time}};
 use simple_text_decode::DecodedText;
 
 use self::sha256custom::Sha256Custom;
@@ -106,13 +106,13 @@ impl XldParserSingle {
 }
 
 impl ParserCombined for XldParser {
-    fn parse_combined(&self) -> ParsedLogCombined {
-        let parsed_logs: Vec<ParsedLog> = vec![XldParserSingle::new(self.encoded_log.text.trim().to_string()).parse()];
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
+        let parsed_logs: Vec<ParsedLog> = vec![XldParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
-        ParsedLogCombined {
+        Ok(ParsedLogCombined {
             parsed_logs,
             encoding: self.encoded_log.orig_encoding.to_string()
-        }
+        })
     }
 }
 
@@ -151,9 +151,9 @@ impl Extractor for XldParserSingle {
         }
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
         let captures = READ_OFFSET_CORRECTION.captures(&self.translated_log);
-        captures.map(|captures| captures.get(2).unwrap().as_str().parse::<i16>().unwrap())
+        captures.map(|captures| parse_value(&captures[2])).transpose()
     }
 
     fn extract_language(&self) -> String {
@@ -279,29 +279,29 @@ impl Extractor for XldParserSingle {
         }
     }
 
-    fn extract_toc(&self) -> Toc {
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
         let mut entries: Vec<TocEntry> = Vec::new();
         let captures_all = TOC.captures_iter(&self.translated_log);
 
         for captures in captures_all  {
             entries.push(TocEntry::new(
-                str::parse(&captures["track"]).unwrap(),
-                Time::from_mm_ss(&captures["start"]),
-                Time::from_mm_ss(&captures["length"]),
-                str::parse(&captures["start_sector"]).unwrap(),
-                str::parse(&captures["end_sector"]).unwrap(),
+                parse_value(&captures["track"])?,
+                Time::from_mm_ss(&captures["start"])?,
+                Time::from_mm_ss(&captures["length"])?,
+                parse_value(&captures["start_sector"])?,
+                parse_value(&captures["end_sector"])?,
             ))
         }
 
-        Toc::new(TocRaw::new(entries))
+        Ok(Toc::new(TocRaw::new(entries)))
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         let mut tracks: Vec<TrackEntry> = Vec::new();
 
         let last_idx = match LOG_EOF.find(&self.translated_log) {
             Some(idx) => idx.start(),
-            None => return tracks,
+            None => return Ok(tracks),
         };
 
         let captures_all = TRACKS.captures_iter(&self.translated_log);
@@ -318,7 +318,7 @@ impl Extractor for XldParserSingle {
                 }
 
                 if idx > 0 {
-                    tracks.push(XldParserTrack::new(is_range, self.translated_log[prev_start..start].trim().to_owned()).parse_track());
+                    tracks.push(XldParserTrack::new(is_range, self.translated_log[prev_start..start].trim().to_owned()).parse_track()?);
                 }
 
                 prev_start = m.start();
@@ -328,10 +328,10 @@ impl Extractor for XldParserSingle {
         }
 
         if prev_start > 0 {
-            tracks.push(XldParserTrack::new(is_range, self.translated_log[prev_start..last_idx].trim().to_owned()).parse_track());
+            tracks.push(XldParserTrack::new(is_range, self.translated_log[prev_start..last_idx].trim().to_owned()).parse_track()?);
         }
 
-        tracks
+        Ok(tracks)
     }
 }
 
@@ -380,11 +380,8 @@ impl XldParserTrack {
         }
     }
 
-    fn optional_match<T>(&self, regex: &Regex) -> Option<T> 
-    where
-        T: FromStr,
-        <T as FromStr>::Err: std::fmt::Debug, {
-        regex.captures(&self.raw).map(|val| val.name("value").unwrap().as_str().trim().parse::<T>().unwrap())
+    fn optional_match<T: FromStr>(&self, regex: &Regex) -> Result<Option<T>, CambiaError> {
+        regex.captures(&self.raw).map(|val| parse_value(val["value"].trim())).transpose()
     }
 }
 
@@ -425,13 +422,13 @@ impl TrackExtractor for XldParserTrack {
         filenames
     }
 
-    fn extract_peak_level(&self) -> Option<f64> {
+    fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
         self.optional_match::<f64>(&PEAK_LEVEL)
     }
 
-    fn extract_pregap_length(&self) -> Option<Time> {
+    fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
         let captures = PREGAP.captures(&self.raw);
-        captures.map(|captures| Time::from_mm_ss_cs(captures.name("time").unwrap().as_str()))
+        captures.map(|captures| Time::from_mm_ss_cs(captures.name("time").unwrap().as_str())).transpose()
     }
 
     fn extract_test_and_copy(&self) -> TestAndCopy {
@@ -443,7 +440,7 @@ impl TrackExtractor for XldParserTrack {
     }
 
     // TODO: Feels kind of ugly
-    fn extract_errors(&self) -> TrackError {
+    fn extract_errors(&self) -> Result<TrackError, CambiaError> {
         let captures_all = ERROR.captures_iter(&self.raw);
 
         let (mut read, mut skip, mut drift, mut dropped, mut duplicated, mut damaged_count, mut inconsistent_count) = (0_u32, 0_u32, 0_u32, 0_u32, 0_u32, 0_u32, 0_u32);
@@ -481,8 +478,8 @@ impl TrackExtractor for XldParserTrack {
             for position in positions {
                 damaged_ranges.push(
                     TrackErrorRange::new(
-                        Time::from_mm_ss_cs(position.name("time").unwrap().as_str()),
-                        Time::from_ss("0")
+                        Time::from_mm_ss_cs(position.name("time").unwrap().as_str())?,
+                        Time::from_ss("0")?
                     )
                 );
             }
@@ -497,18 +494,18 @@ impl TrackExtractor for XldParserTrack {
             for position in positions {
                 inconsistent_ranges.push(
                     TrackErrorRange::new(
-                        Time::from_mm_ss_cs(position.name("time").unwrap().as_str()),
-                        Time::from_ss("0")
+                        Time::from_mm_ss_cs(position.name("time").unwrap().as_str())?,
+                        Time::from_ss("0")?
                     )
                 );
             }
         }
         let inconsistent_err_sectors = TrackErrorData::new(inconsistent_count, inconsistent_ranges);
 
-        TrackError::new_xld(read, skip, jitter_generic, jitter_edge, jitter_atom, drift, dropped, duplicated, damaged_sectors, inconsistent_err_sectors, missing_samples)
+        Ok(TrackError::new_xld(read, skip, jitter_generic, jitter_edge, jitter_atom, drift, dropped, duplicated, damaged_sectors, inconsistent_err_sectors, missing_samples))
     }
 
-    fn extract_ar_info(&self) -> Vec<AccurateRipUnit> {
+    fn extract_ar_info(&self) -> Result<Vec<AccurateRipUnit>, CambiaError> {
         let mut ars: Vec<AccurateRipUnit> = Vec::new();
         
         if let Some(c) = AR_BLOCK.captures(&self.raw) {
@@ -527,8 +524,8 @@ impl TrackExtractor for XldParserTrack {
                     .split('+')
                     .map(|m| m.parse::<u32>().unwrap_or_default())
                     .collect::<Vec<u32>>().into_iter();
-                let confidence_total = ar_f_raw.name("ct").map(|t| AccurateRipConfidenceTotal::All(t.as_str().parse().unwrap()));
-                let offset = ar_f_raw.name("offset").map_or(AccurateRipOffset::Same, |t| AccurateRipOffset::Different(Some(t.as_str().parse().unwrap())));
+                let confidence_total = ar_f_raw.name("ct").map(|t| parse_value(t.as_str())).transpose()?.map(AccurateRipConfidenceTotal::All);
+                let offset = ar_f_raw.name("offset").map_or(Ok(AccurateRipOffset::Same), |t| parse_value(t.as_str()).map(|offset| AccurateRipOffset::Different(Some(offset))))?;
                 let conf_zip = zip(confidence_versions, confidence_matches);
 
                 for (v, m) in conf_zip {
@@ -537,7 +534,7 @@ impl TrackExtractor for XldParserTrack {
             }
 
             for sign_line in AR_SIGNS.captures_iter(ar_raw) {
-                let mut version = sign_line.name("version").map(|v| v.as_str().parse::<u8>().unwrap());
+                let mut version = sign_line.name("version").map(|v| parse_value(v.as_str())).transpose()?;
                 let sign = sign_line.name("sign").unwrap().as_str();
                 let offset_sign = sign_line
                     .name("off_sign")
@@ -546,7 +543,7 @@ impl TrackExtractor for XldParserTrack {
                 // AccurateRip entry exists but legacy XLD logging
                 // The only entry in the LUT will have the version
                 if version.is_none() && ar_found {
-                    version = Some(conf_lut.keys().next().unwrap().to_owned());
+                    version = conf_lut.keys().next().copied();
                 }
 
                 let confidence = conf_lut.remove(&version.unwrap_or_default());
@@ -564,6 +561,6 @@ impl TrackExtractor for XldParserTrack {
             ars.push(AccurateRipUnit::new_disabled());
         }
         
-        ars
+        Ok(ars)
     }
 }

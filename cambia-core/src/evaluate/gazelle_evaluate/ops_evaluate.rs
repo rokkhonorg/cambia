@@ -41,20 +41,15 @@ impl OpsEvaluator {
                     return false;
                 }
 
-                match WHIPPER_VERSION.captures(&parsed_log.ripper_version) {
-                    Some(c) => {
-                        let r_v = Version {
-                            major: c.name("major").unwrap().as_str().parse().unwrap(),
-                            minor: c.name("minor").unwrap().as_str().parse().unwrap(),
-                            patch: c.name("patch").unwrap().as_str().parse().unwrap(),
-                            pre: if c.name("pre").is_some() { Prerelease::new(c.name("patch").unwrap().as_str()).unwrap() } else { Prerelease::EMPTY },
-                            build: if c.name("build").is_some() { BuildMetadata::new(c.name("build").unwrap().as_str()).unwrap() } else { BuildMetadata::EMPTY },
-                        };
-
-                        r_v < WHIPPER_VERSION_THRESH
-                    },
-                    None => true,
-                }
+                // A version that can't be read fails the check
+                let version = WHIPPER_VERSION.captures(&parsed_log.ripper_version).and_then(|c| Some(Version {
+                    major: c["major"].parse().ok()?,
+                    minor: c["minor"].parse().ok()?,
+                    patch: c["patch"].parse().ok()?,
+                    pre: c.name("pre").map_or(Ok(Prerelease::EMPTY), |pre| Prerelease::new(pre.as_str())).ok()?,
+                    build: c.name("build").map_or(Ok(BuildMetadata::EMPTY), |build| BuildMetadata::new(build.as_str())).ok()?,
+                }));
+                version.is_none_or(|version| version < WHIPPER_VERSION_THRESH)
             },
             GazelleDeductionFail::CouldNotParseWhipper => false,
         }

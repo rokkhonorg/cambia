@@ -2,6 +2,7 @@ use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::{
+    error::CambiaError,
     toc::Toc,
     track::{AccurateRipUnit, TestAndCopy, TrackEntry, TrackError},
     util::Time,
@@ -122,12 +123,12 @@ pub trait Extractor {
         String::from("Unknown")
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
-        None
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
+        Ok(None)
     }
 
-    fn extract_combined_rw_offset(&self) -> Option<i32> {
-        None
+    fn extract_combined_rw_offset(&self) -> Result<Option<i32>, CambiaError> {
+        Ok(None)
     }
 
     fn extract_drive(&self) -> String {
@@ -182,12 +183,12 @@ pub trait Extractor {
         Gap::Inapplicable
     }
 
-    fn extract_toc(&self) -> Toc {
-        Toc::default()
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
+        Ok(Toc::default())
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
-        Vec::new()
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
+        Ok(Vec::new())
     }
 
     fn extract_id3_enabled(&self) -> Quartet {
@@ -212,12 +213,12 @@ pub trait TrackExtractor {
         Vec::new()
     }
 
-    fn extract_peak_level(&self) -> Option<f64> {
-        None
+    fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
+        Ok(None)
     }
 
-    fn extract_pregap_length(&self) -> Option<Time> {
-        None
+    fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
+        Ok(None)
     }
 
     fn extract_extraction_speed(&self) -> Option<f64> {
@@ -236,11 +237,11 @@ pub trait TrackExtractor {
         TestAndCopy::default()
     }
 
-    fn extract_errors(&self) -> TrackError {
-        TrackError::default()
+    fn extract_errors(&self) -> Result<TrackError, CambiaError> {
+        Ok(TrackError::default())
     }
 
-    fn extract_ar_info(&self) -> Vec<AccurateRipUnit> {
-        Vec::new()
+    fn extract_ar_info(&self) -> Result<Vec<AccurateRipUnit>, CambiaError> {
+        Ok(Vec::new())
     }
 }
