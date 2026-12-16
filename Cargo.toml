@@ -2,10 +2,14 @@
 name = "cambia"
 version = "0.2.1"
 edition = "2021"
+# Rust sources only: the web UI (web/) is not part of the published crate.
+include = ["/src", "/LICENSE", "/README.md"]
 
 [features]
-default = ["server"]
-server = []
+default = []
+# Web server and UI. Embeds web/build, so build the frontend first:
+# npm --prefix web install && npm run --prefix web build
+server = ["dep:mime_guess", "dep:figlet-rs", "dep:tower-http", "dep:futures", "dep:serde", "dep:rmp-serde", "dep:axum", "dep:axum-extra", "dep:axum-msgpack", "dep:rust-embed", "dep:axum-client-ip", "tokio/full"]
 experimental_rippers = ["cambia-core/experimental_rippers"]
 experimental_evaluators = ["cambia-core/experimental_evaluators"]
 
@@ -14,23 +18,23 @@ members = ["cambia-codegen"]
 
 [dependencies]
 cambia-core = { path = "cambia-core" }
-mime_guess = "2.0.5"
+mime_guess = { version = "2.0.5", optional = true }
 tracing-subscriber = "0.3.18"
-figlet-rs = "0.1.5"
+figlet-rs = { version = "0.1.5", optional = true }
 tracing = "0.1.40"
 hex = "0.4.3"
-tower-http = { version = "0.5.2", features = ["compression-full", "cors", "decompression-full", "trace"] }
-futures = "0.3.30"
-serde = { version = "1.0.210", features = ["derive"] }
+tower-http = { version = "0.5.2", features = ["compression-full", "cors", "decompression-full", "trace"], optional = true }
+futures = { version = "0.3.30", optional = true }
+serde = { version = "1.0.210", features = ["derive"], optional = true }
 serde_json = "1.0.128"
-rmp-serde = "1.1.1"
-tokio = { version = "1.40.0", features = ["full"] }
+rmp-serde = { version = "1.1.1", optional = true }
+tokio = { version = "1.40.0", features = ["macros", "rt-multi-thread"] }
 clap = { version = "4.5.17", features = ["env", "derive"] }
-axum = { version = "0.7.5", features = ["ws"] }
-axum-extra = { version = "0.9.3", features = ["typed-header"] }
-axum-msgpack = "0.4.0"
-rust-embed = { version = "8.5.0", features = ["axum", "debug-embed", "compression", "include-exclude"] }
-axum-client-ip = "0.6.0"
+axum = { version = "0.7.5", features = ["ws"], optional = true }
+axum-extra = { version = "0.9.3", features = ["typed-header"], optional = true }
+axum-msgpack = { version = "0.4.0", optional = true }
+rust-embed = { version = "8.5.0", features = ["axum", "debug-embed", "compression", "include-exclude"], optional = true }
+axum-client-ip = { version = "0.6.0", optional = true }
 
 [profile.release]
 panic = "abort"

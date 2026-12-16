@@ -16,7 +16,7 @@ A compact disc ripper log checking utility.
 | Short | Long          | Argument                                  | Description                                                                  |
 | ----- | ------------- | ----------------------------------------- | ---------------------------------------------------------------------------- |
 | `-p`  | `--path`      | `<PATH>`                                  | Path to the log file, ignores server mode arguments if present               |
-| `-s`  | `--server`    |                                           | Run the server and the web interface on port 3030 (production) or 3031 (dev) |
+| `-s`  | `--server`    |                                           | Run the server and the web interface on port 3030 (production) or 3031 (dev); needs the `server` feature |
 |       | `--tracing`   | `trace`, `debug`, `info`, `warn`, `error` | Set the log level                                                            |
 |       | `--save-logs` | `<PATH>`                                  | Save the uploaded logs to the configured directory                           |
 | `-h`  | `--help`      |                                           | Print help                                                                   |
@@ -24,11 +24,16 @@ A compact disc ripper log checking utility.
 
 
 ### Building:
-To build the program, run:
+To build the command-line utility only, run:
+```sh
+cargo build --release
+```
+
+To include the web server and UI, build the frontend first and enable the `server` feature:
 ```sh
 npm --prefix web install
 npm run --prefix web build
-cargo build --release
+cargo build --release --features server
 ```
 
 Experimental rippers such as CUERipper are excluded from the default build configuration. Use Cargo features to enable them.

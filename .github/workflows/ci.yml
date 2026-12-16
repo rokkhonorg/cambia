@@ -75,7 +75,11 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Clippy
-        run: cargo clippy --all-targets --features experimental_rippers -- -D warnings
+        run: cargo clippy --all-targets --features server,experimental_rippers -- -D warnings
+
+      # The default build (what crates.io users get) has no web server.
+      - name: Clippy (CLI only)
+        run: cargo clippy --all-targets -- -D warnings
 
   test:
     name: Tests
@@ -96,7 +100,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Test
-        run: cargo test --workspace --features experimental_rippers
+        run: cargo test --workspace --features server,experimental_rippers
 
   binaries:
     name: Binaries
@@ -130,7 +134,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build w/ experimental rippers
-        run: cargo build --release --features experimental_rippers
+        run: cargo build --release --features server,experimental_rippers
 
       - name: Stage the binary under its release name
         shell: bash
