@@ -37,7 +37,7 @@
 			return { status: 'surface', statusGrade: 'N/A' };
 		}
 
-		const score = parseInt(opsEvaluations[0].combined_score);
+		const score = opsEvaluations[0].combined_score;
 
 		// TODO: Score-based evaluation is dumb; switch to Cambia eval in future
 		switch (true) {

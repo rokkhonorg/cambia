@@ -14,6 +14,4 @@
 	);
 </script>
 
-{#if score}
-	<div class="flex chip {getScoreVariant(score)} rounded-full pointer-events-none">{score}</div>
-{/if}
+<div class="flex chip {getScoreVariant(score)} rounded-full pointer-events-none">{score}</div>

@@ -2,6 +2,6 @@
 import type { EvaluationUnitData } from './EvaluationUnitData';
 
 export interface EvaluationUnit {
-	unit_score: string;
+	unit_score: number;
 	data: EvaluationUnitData;
 }

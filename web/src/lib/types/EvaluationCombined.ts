@@ -4,6 +4,6 @@ import type { EvaluatorType } from './EvaluatorType';
 
 export interface EvaluationCombined {
 	evaluator: EvaluatorType;
-	combined_score: string;
+	combined_score: number;
 	evaluations: Array<Evaluation>;
 }

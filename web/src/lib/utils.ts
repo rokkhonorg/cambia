@@ -71,10 +71,6 @@ export function castToTypeArray<T>(a: object): T[] {
 	return a as T[];
 }
 
-export function isNumeric(value: string): boolean {
-	return /^-?\d+$/.test(value);
-}
-
 export function runAnimation(logoId: string) {
 	anime({
 		targets: `#${logoId} path`,
@@ -99,15 +95,14 @@ export function hexify(data: number[]): string {
 		.toLowerCase();
 }
 
-export function getScoreVariant(score: string): string {
-	if (isNumeric(score)) {
-		const numScore = parseFloat(score);
+export function getScoreVariant(score: number | string): string {
+	if (typeof score === 'number') {
 		switch (true) {
-			case numScore == 100:
+			case score == 100:
 				return 'preset-tonal-success';
-			case numScore >= 50:
+			case score >= 50:
 				return 'preset-tonal-warning';
-			case numScore < 50:
+			case score < 50:
 				return 'preset-tonal-error';
 		}
 	}

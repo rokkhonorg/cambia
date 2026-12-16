@@ -89,21 +89,21 @@ pub struct EvaluationUnitData {
 #[ts(export)]
 pub struct EvaluationCombined {
     pub evaluator: EvaluatorType,
-    pub combined_score: String,
+    pub combined_score: i32,
     pub evaluations: Vec<Evaluation>,
 }
 
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
 pub struct Evaluation {
-    pub score: String,
+    pub score: i32,
     pub evaluation_units: Vec<EvaluationUnit>,
 }
 
 #[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
 #[ts(export)]
 pub struct EvaluationUnit {
-    pub unit_score: String,
+    pub unit_score: u32,
     pub data: EvaluationUnitData,
 }
 
@@ -120,27 +120,23 @@ impl EvaluationUnitData {
 }
 
 impl EvaluationUnit {
-    pub fn new(unit_score: String, data: EvaluationUnitData) -> Self {
+    pub fn new(unit_score: u32, data: EvaluationUnitData) -> Self {
         EvaluationUnit { unit_score, data }
-    }
-
-    pub fn new_from_u32(unit_score: u32, data: EvaluationUnitData) -> Self {
-        EvaluationUnit { unit_score: unit_score.to_string(), data }
     }
 }
 
 impl Evaluation {
-    pub fn new(score: String, evaluation_units: Vec<EvaluationUnit>) -> Self {
+    pub fn new(score: i32, evaluation_units: Vec<EvaluationUnit>) -> Self {
         Evaluation { score, evaluation_units }
     }
 
     pub fn gazelle_fail(evaluation_units: Vec<EvaluationUnit>) -> Self {
-        Evaluation::new(String::from("-1"), evaluation_units)
+        Evaluation::new(-1, evaluation_units)
     }
 }
 
 impl EvaluationCombined {
-    pub fn new(evaluator: EvaluatorType, combined_score: String, evaluations: Vec<Evaluation>) -> Self {
+    pub fn new(evaluator: EvaluatorType, combined_score: i32, evaluations: Vec<Evaluation>) -> Self {
         EvaluationCombined { evaluator, combined_score, evaluations }
     }
 }

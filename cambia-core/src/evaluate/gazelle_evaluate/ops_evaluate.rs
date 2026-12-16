@@ -6,7 +6,6 @@ use super::{GazelleDeductionData, GazelleDeductionFail, GazelleDeductionRelease,
 
 use regex::{Regex, RegexBuilder};
 use semver::{Version, Prerelease, BuildMetadata};
-use serde_yaml::from_str;
 use strum::IntoEnumIterator;
 use rayon::prelude::*;
 
@@ -213,7 +212,7 @@ impl GazelleDeduction for GazelleDeductionFail {
             GazelleDeductionFail::WhipperVersionLowerLimit => 100,
             GazelleDeductionFail::CouldNotParseWhipper => 100,
         };
-        EvaluationUnit::new_from_u32(deduction_score, self.get_deduction_data())
+        EvaluationUnit::new(deduction_score, self.get_deduction_data())
     }
 }
 
@@ -260,7 +259,7 @@ impl GazelleDeduction for GazelleDeductionRelease {
             GazelleDeductionRelease::NotSecureCrcMismatch => 20,
             GazelleDeductionRelease::NotSecureNoTC => 40,
         };
-        EvaluationUnit::new_from_u32(deduction_score, self.get_deduction_data())
+        EvaluationUnit::new(deduction_score, self.get_deduction_data())
     }
 }
 
@@ -290,7 +289,7 @@ impl GazelleDeduction for GazelleDeductionTrack {
             GazelleDeductionTrack::InconsistenciesInErrorSectors(inconsistency_count) => min(*inconsistency_count, 10),
             GazelleDeductionTrack::DamagedSectors(damaged_sector_count) => min(*damaged_sector_count, 10),
         };
-        EvaluationUnit::new_from_u32(deduction_score, self.get_deduction_data())
+        EvaluationUnit::new(deduction_score, self.get_deduction_data())
     }
 }
 
@@ -354,15 +353,15 @@ impl Evaluator for OpsEvaluator {
         // Deduction aggregates
         let release_deduction_score: i32 = release_deduction_set
                                             .into_iter()
-                                            .map(|x| x.unit_score.parse::<i32>().unwrap())
+                                            .map(|x| x.unit_score as i32)
                                             .sum();
         let track_deduction_score: i32 = track_deduction_map
                                             .values()
-                                            .flat_map(|ds| ds.iter().map(|d| d.unit_score.parse::<i32>().unwrap_or_default()))
+                                            .flat_map(|ds| ds.iter().map(|d| d.unit_score as i32))
                                             .sum();
         
         let combined_score: i32 = 100 - release_deduction_score - track_deduction_score;
-        EvaluationCombined::new(EvaluatorType::OPS, combined_score.to_string(), evaluations)
+        EvaluationCombined::new(EvaluatorType::OPS, combined_score, evaluations)
     }
 
     fn evaluate(&mut self, parsed_log: &ParsedLog) -> Evaluation {
@@ -372,9 +371,9 @@ impl Evaluator for OpsEvaluator {
         for gazelle_deduction_fail in GazelleDeductionFail::iter() {
             if OpsEvaluator::check_fail(parsed_log, gazelle_deduction_fail) {
                 let deduction = gazelle_deduction_fail.deduct(parsed_log);
-                score -= from_str::<i32>(deduction.unit_score.as_str()).unwrap();
+                score -= deduction.unit_score as i32;
                 deductions.push(deduction);
-                return Evaluation::new(score.to_string(), deductions);
+                return Evaluation::new(score, deductions);
             }
         }
 
@@ -391,7 +390,7 @@ impl Evaluator for OpsEvaluator {
             .collect();
         let score_release: i32 = deductions_release
             .iter()
-            .map(|deduction| from_str::<i32>(deduction.unit_score.as_str()).unwrap())
+            .map(|deduction| deduction.unit_score as i32)
             .sum();
 
         deductions.append(&mut deductions_release);
@@ -424,12 +423,12 @@ impl Evaluator for OpsEvaluator {
 
         let score_track: i32 = deductions_track
             .iter()
-            .map(|deduction| from_str::<i32>(deduction.unit_score.as_str()).unwrap())
+            .map(|deduction| deduction.unit_score as i32)
             .sum();
 
         deductions.append(&mut deductions_track);
         score -=score_track;
         
-        Evaluation::new(score.to_string(), deductions)
+        Evaluation::new(score, deductions)
     }
 }

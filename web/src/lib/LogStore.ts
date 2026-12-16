@@ -66,9 +66,7 @@ export function updateUnknown() {
 
 export function updateStat(content: CambiaResponse) {
 	// TODO: Score-based evaluation is dumb; switch to Cambia eval in future
-	const score = parseInt(
-		content.evaluation_combined.filter((x) => x.evaluator === 'OPS')[0].combined_score
-	);
+	const score = content.evaluation_combined.filter((x) => x.evaluator === 'OPS')[0].combined_score;
 	switch (true) {
 		case score < 0:
 			badCount.update((c) => c + 1);

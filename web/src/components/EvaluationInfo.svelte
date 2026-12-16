@@ -33,8 +33,8 @@
 		id: string;
 		kind: 'root' | 'evaluator' | 'scope' | 'unit' | 'none';
 		evaluator?: EvaluatorType;
-		score?: string;
-		combinedScore?: string;
+		score?: number;
+		combinedScore?: number;
 		scope?: string;
 		unit?: EvaluationUnit;
 		checksum?: Checksum;

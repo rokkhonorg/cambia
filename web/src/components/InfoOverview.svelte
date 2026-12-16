@@ -12,7 +12,7 @@
 
 	const gradeMap = $derived(
 		evalCombined.evaluations.map((e) => {
-			const m: Map<string, string> = new Map();
+			const m: Map<string, number> = new Map();
 			e.evaluation_units.forEach((d) => {
 				m.set(d.data.field, d.unit_score);
 			});
