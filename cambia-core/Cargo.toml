@@ -1,7 +1,13 @@
 [package]
 name = "cambia-core"
+description = "Logchecker for compact disc ripper logs (EAC, XLD, whipper and more)"
+license = "MIT"
 version = "0.2.1"
 edition = "2021"
+authors = ["arg274"]
+repository = "https://github.com/rokkhonorg/cambia"
+keywords = ["cd", "eac", "xld", "log", "ripping"]
+categories = ["multimedia::audio", "parser-implementations"]
 
 [features]
 default = ["eac", "xld", "whipper", "ops_ev"]
@@ -30,7 +36,7 @@ lazy_static = "1.5.0"
 regex = "1"
 ts-rs = "6.2.1"
 serde = { version = "1.0.210", features = ["derive"] }
-simple-text-decode = { path = "../simple-text-decode" }
+simple-text-decode = { path = "../simple-text-decode", version = "0.1.0" }
 phf = { version = "0.11.2", features = ["macros"] }
 sha1 = "0.10.5"
 base64 = "0.22.1"
@@ -45,8 +51,3 @@ textdistance = "1.1.0"
 semver = "1.0.23"
 xxhash-rust = { version = "0.8.12", features = ["xxh3"] }
 
-[profile.release]
-panic = "abort"
-codegen-units = 1
-strip = true
-lto = "fat"
