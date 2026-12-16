@@ -24,3 +24,7 @@ Cargo.lock
 .vscode/
 .idea/
 cambia-core/src/parser/eac_parser/translation_files/**/*.txt
+
+.env
+.env.*
+!.env.example
