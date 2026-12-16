@@ -2,10 +2,10 @@
 import type { AccurateRipConfidence } from './AccurateRipConfidence';
 import type { AccurateRipStatus } from './AccurateRipStatus';
 
-export interface AccurateRipUnit {
+export type AccurateRipUnit = {
 	version: number | null;
 	sign: string;
 	offset_sign: string;
 	confidence: AccurateRipConfidence | null;
 	status: AccurateRipStatus;
-}
+};

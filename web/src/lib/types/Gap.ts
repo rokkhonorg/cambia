@@ -2,8 +2,8 @@
 
 export type Gap =
 	| 'Append'
-	| 'AppendNoHtoa'
-	| 'AppendUndetected'
+	| 'Append (except HTOA)'
+	| 'Append (gaps undetected)'
 	| 'Prepend'
 	| 'Discard'
 	| 'Unknown'

@@ -11,7 +11,8 @@
 		"check:watch": "svelte-kit sync && svelte-check --tsconfig ./tsconfig.json --watch",
 		"test:unit": "vitest",
 		"lint": "prettier --check . && eslint .",
-		"format": "prettier --write ."
+		"format": "prettier --write .",
+		"gen:types": "TS_RS_EXPORT_DIR=\"$PWD/src/lib/types\" cargo test --manifest-path ../cambia-core/Cargo.toml --all-features export_bindings && prettier --write src/lib/types"
 	},
 	"devDependencies": {
 		"@humanspeak/svelte-headless-table": "^6.2.0",

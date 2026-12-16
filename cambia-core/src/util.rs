@@ -3,7 +3,8 @@ use std::{ops::{self}, time::Duration};
 use serde::{Serialize, Deserialize};
 use ts_rs::TS;
 
-#[derive(Clone, Copy, PartialEq)]
+#[derive(Clone, Copy, PartialEq, TS)]
+#[ts(type = "number")]
 pub struct Time(Duration);
 
 impl Time {
@@ -80,20 +81,6 @@ impl<'de> Deserialize<'de> for Time {
             Ok(v) => Ok(Time::from_ss(v)),
             Err(e) => Err(e),
         }
-    }
-}
-
-impl TS for Time {
-    fn name() -> String {
-        String::from("string")
-    }
-
-    fn dependencies() -> Vec<ts_rs::Dependency> {
-        Vec::new()
-    }
-
-    fn transparent() -> bool {
-        false
     }
 }
 

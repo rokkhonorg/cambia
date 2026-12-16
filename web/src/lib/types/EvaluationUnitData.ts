@@ -3,9 +3,9 @@ import type { EvaluationUnitClass } from './EvaluationUnitClass';
 import type { EvaluationUnitField } from './EvaluationUnitField';
 import type { EvaluationUnitScope } from './EvaluationUnitScope';
 
-export interface EvaluationUnitData {
+export type EvaluationUnitData = {
 	scope: EvaluationUnitScope;
 	field: EvaluationUnitField;
 	message: string;
 	class: EvaluationUnitClass;
-}
+};

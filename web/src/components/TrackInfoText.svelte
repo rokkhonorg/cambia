@@ -131,7 +131,7 @@
 					icon={IconExpandCategories}
 					header="Pregap length"
 					value={tracks[pageIndex].pregap_length
-						? `${parseFloat(nonNullAssert(tracks[pageIndex].pregap_length)).toFixed(2)} sec`
+						? `${nonNullAssert(tracks[pageIndex].pregap_length).toFixed(2)} sec`
 						: null}
 				/>
 				<InfoSegment
@@ -240,15 +240,13 @@
 											<span class="text-xs preset-tonal-primary rounded-full py-1 px-2 uppercase"
 												>Start</span
 											>
-											<span class="text-xs">{secondsToMMSS(parseFloat(errorRange.start))}</span>
+											<span class="text-xs">{secondsToMMSS(errorRange.start)}</span>
 										</div>
 										{#if errorRange.length}
 											<hr class="mx-2 grow !border-b-2 !border-dotted" />
 											<div>
 												<span class="text-xs"
-													>{secondsToMMSS(
-														parseFloat(errorRange.start) + parseFloat(errorRange.length)
-													)}</span
+													>{secondsToMMSS(errorRange.start + errorRange.length)}</span
 												>
 												<span class="text-xs preset-tonal-primary rounded-full py-1 px-2 uppercase"
 													>End</span

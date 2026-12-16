@@ -2,7 +2,7 @@
 import type { TocHash } from './TocHash';
 import type { TocRaw } from './TocRaw';
 
-export interface Toc {
+export type Toc = {
 	raw: TocRaw;
 	mbz: TocHash;
 	ctdb_tocid: TocHash;
@@ -10,4 +10,4 @@ export interface Toc {
 	gn: TocHash;
 	mcdi: TocHash;
 	freedb: TocHash;
-}
+};

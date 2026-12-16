@@ -1,3 +1,5 @@
+use std::collections::HashMap;
+
 use serde::{Serialize, Deserialize};
 use ts_rs::TS;
 
@@ -162,7 +164,6 @@ pub enum AccurateRipStatus {
     Disabled,
 }
 
-// TODO: Append [key: string]: TrackErrorData
 #[derive(Serialize, Deserialize, Default, TS)]
 #[ts(export)]
 pub struct TrackError {
@@ -188,6 +189,9 @@ pub struct TrackError {
     pub inconsistent_err_sectors: TrackErrorData,
     #[serde(skip_serializing_if = "TrackErrorData::is_default", rename = "Missing samples")]
     pub missing_samples: TrackErrorData,
+    #[serde(flatten)]
+    #[ts(flatten)]
+    pub other: HashMap<String, TrackErrorData>,
 }
 
 #[derive(Serialize, Deserialize, Default, PartialEq, TS)]
@@ -218,6 +222,7 @@ impl TrackError {
             damaged_sectors: TrackErrorData::default(),
             inconsistent_err_sectors: TrackErrorData::default(),
             missing_samples: TrackErrorData::default(),
+            other: HashMap::new(),
         }
     }
 
@@ -235,6 +240,7 @@ impl TrackError {
             damaged_sectors,
             inconsistent_err_sectors,
             missing_samples: TrackErrorData::new_from_bool(missing_samples),
+            other: HashMap::new(),
         }
     }
 
@@ -251,6 +257,7 @@ impl TrackError {
             damaged_sectors,
             inconsistent_err_sectors,
             missing_samples: TrackErrorData::default(),
+            other: HashMap::new(),
         }
     }
 }

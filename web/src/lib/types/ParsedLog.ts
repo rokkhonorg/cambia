@@ -9,7 +9,7 @@ import type { Ripper } from './Ripper';
 import type { Toc } from './Toc';
 import type { TrackEntry } from './TrackEntry';
 
-export interface ParsedLog {
+export type ParsedLog = {
 	ripper: Ripper;
 	ripper_version: string;
 	release_info: ReleaseInfo;
@@ -34,4 +34,4 @@ export interface ParsedLog {
 	tracks: Array<TrackEntry>;
 	id3_enabled: Quartet;
 	audio_encoder: Array<string>;
-}
+};

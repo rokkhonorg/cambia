@@ -2,8 +2,8 @@
 import type { Evaluation } from './Evaluation';
 import type { EvaluatorType } from './EvaluatorType';
 
-export interface EvaluationCombined {
+export type EvaluationCombined = {
 	evaluator: EvaluatorType;
 	combined_score: string;
 	evaluations: Array<Evaluation>;
-}
+};

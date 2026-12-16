@@ -2,8 +2,8 @@
 import type { AccurateRipConfidenceTotal } from './AccurateRipConfidenceTotal';
 import type { AccurateRipOffset } from './AccurateRipOffset';
 
-export interface AccurateRipConfidence {
+export type AccurateRipConfidence = {
 	matching: number | null;
 	total: AccurateRipConfidenceTotal | null;
 	offset: AccurateRipOffset;
-}
+};

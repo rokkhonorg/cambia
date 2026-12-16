@@ -2,8 +2,8 @@
 import type { EvaluationCombined } from './EvaluationCombined';
 import type { ParsedLogCombined } from './ParsedLogCombined';
 
-export interface CambiaResponse {
+export type CambiaResponse = {
 	id: Array<number>;
 	parsed: ParsedLogCombined;
 	evaluation_combined: Array<EvaluationCombined>;
-}
+};
