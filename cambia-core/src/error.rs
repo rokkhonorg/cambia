@@ -18,6 +18,11 @@ impl CambiaError {
     pub fn new_anon(_message: &str) -> Self {
         CambiaError { id: Vec::new(), message: _message.to_string() }
     }
+
+    /// A value of the log is out of range or unreadable
+    pub fn malformed_log() -> Self {
+        Self::new_anon("Malformed log")
+    }
 }
 
 impl fmt::Display for CambiaError {

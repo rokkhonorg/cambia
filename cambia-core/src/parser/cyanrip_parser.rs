@@ -4,7 +4,7 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{error::CambiaError, extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
 use simple_text_decode::DecodedText;
 
 use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
@@ -97,13 +97,13 @@ impl CyanRipParserSingle {
 }
 
 impl ParserCombined for CyanRipParser {
-    fn parse_combined(&self) -> ParsedLogCombined {
-        let parsed_logs: Vec<ParsedLog> = vec![CyanRipParserSingle::new(self.encoded_log.text.trim().to_string()).parse()];
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
+        let parsed_logs: Vec<ParsedLog> = vec![CyanRipParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
-        ParsedLogCombined {
+        Ok(ParsedLogCombined {
             parsed_logs,
             encoding: self.encoded_log.orig_encoding.to_string()
-        }
+        })
     }
 }
 
@@ -143,8 +143,8 @@ impl Extractor for CyanRipParserSingle {
         if drive.is_empty() { self.string_match(&DEVICE_MODEL) } else { drive }
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
-        self.optional_match::<i16>(&READ_OFFSET)
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
+        Ok(self.optional_match::<i16>(&READ_OFFSET))
     }
 
     fn extract_overread(&self) -> Quartet {
@@ -196,12 +196,12 @@ impl Extractor for CyanRipParserSingle {
         }
     }
 
-    fn extract_toc(&self) -> Toc {
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
         let entries: Vec<TocEntry> = self.tracks().iter().filter_map(|track| {
             let start = track.optional_match::<u32>(&START_LSN)?;
             let end = track.optional_match::<u32>(&END_LSN)?;
             let duration = track.string_match(&DURATION);
-            let length = if duration.is_empty() { Time::from_ss("0") } else { Time::from_h_mm_ss(&duration) };
+            let length = if duration.is_empty() { Time::from_ss("0") } else { Time::from_h_mm_ss(&duration) }.ok()?;
             Some(TocEntry::new(
                 u32::from(track.num),
                 Time::from_frames(start),
@@ -211,10 +211,10 @@ impl Extractor for CyanRipParserSingle {
             ))
         }).collect();
 
-        Toc::new(TocRaw::new(entries))
+        Ok(Toc::new(TocRaw::new(entries)))
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         self.tracks().iter().map(|track| track.parse_track()).collect()
     }
 }
@@ -285,13 +285,13 @@ impl TrackExtractor for CyanRipParserTrack {
             .collect()
     }
 
-    fn extract_peak_level(&self) -> Option<f64> {
-        self.optional_match::<f64>(&PEAK_LEVEL)
+    fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
+        Ok(self.optional_match::<f64>(&PEAK_LEVEL))
     }
 
-    fn extract_pregap_length(&self) -> Option<Time> {
+    fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
         let captures = PREGAP.captures(&self.raw);
-        captures.map(|captures| Time::from_h_mm_ss(captures.name("time").unwrap().as_str()))
+        captures.map(|captures| Time::from_h_mm_ss(captures.name("time").unwrap().as_str())).transpose()
     }
 
     fn extract_gain(&self) -> Option<f64> {
@@ -307,13 +307,13 @@ impl TrackExtractor for CyanRipParserTrack {
         TestAndCopy::new_no_skipzero(String::new(), self.string_match(&COPY_CRC))
     }
 
-    fn extract_ar_info(&self) -> Vec<AccurateRipUnit> {
+    fn extract_ar_info(&self) -> Result<Vec<AccurateRipUnit>, CambiaError> {
         let state = self.string_match(&AR_STATUS);
         let disabled = state.starts_with("disabled");
         let found = state.starts_with("found") || state.starts_with("disc found");
         let status_confidence = AR_STATUS_CONFIDENCE.captures(&state).and_then(|captures| captures[1].parse::<u32>().ok());
 
-        AR_SIGNS.captures_iter(&self.raw).map(|sign_line| {
+        Ok(AR_SIGNS.captures_iter(&self.raw).map(|sign_line| {
             let sign = sign_line["sign"].to_uppercase();
             let rest = &sign_line["rest"];
 
@@ -338,6 +338,6 @@ impl TrackExtractor for CyanRipParserTrack {
                 matching.map(|cm| AccurateRipConfidence::new(Some(cm), None, AccurateRipOffset::Same)),
                 status,
             )
-        }).collect()
+        }).collect())
     }
 }

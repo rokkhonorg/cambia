@@ -65,7 +65,7 @@ impl TocRaw {
 
         match data_tracks {
             Ok(val) => {
-                let lead_out = entries[entries.len().saturating_sub(val as usize).saturating_sub(1)].end_sector + 1;
+                let lead_out = entries[entries.len().saturating_sub(val as usize).saturating_sub(1)].end_sector.saturating_add(1);
 
                 TocRaw {
                     entries,
@@ -126,11 +126,11 @@ pub fn raw_to_mbz(toc_raw: TocRaw) -> TocHash {
                                 offsets[0].track,
                                 // TODO: Not sure if it should use the last audio track or include the data tracks
                                 offsets.last().copied().unwrap().track,
-                                toc_raw.lead_out + 150);
+                                toc_raw.lead_out.wrapping_add(150));
     // TODO: Loop can probably be avoided
     for idx in 0..99 {
         if idx < offsets.len() {
-            sb.push_str(format!("{:08X}", offsets[idx].start_sector + 150).as_str());
+            sb.push_str(format!("{:08X}", offsets[idx].start_sector.wrapping_add(150)).as_str());
         } else {
             sb.push_str("00000000");
         }
@@ -146,8 +146,8 @@ pub fn raw_to_mbz(toc_raw: TocRaw) -> TocHash {
     let url_param: String = format!("{} {} {} {}",
                                     offsets[0].track,
                                     offsets.last().copied().unwrap().track,
-                                    (toc_raw.lead_out + 150),
-                                    offsets.iter().map(|offset| (offset.start_sector + 150).to_string()).collect::<Vec<String>>().join(" ")
+                                    toc_raw.lead_out.wrapping_add(150),
+                                    offsets.iter().map(|offset| offset.start_sector.wrapping_add(150).to_string()).collect::<Vec<String>>().join(" ")
                                 );
 
     TocHash::new(mbz_b64_engine.encode(result).replace('=', "-"), format!("https://musicbrainz.org/cdtoc/attach?toc={}", encode(&url_param)))
@@ -196,11 +196,11 @@ pub fn raw_to_accurip_tocid(toc_raw: TocRaw) -> TocHash {
     }
 
     let mut offsets_add = toc_raw.entries.len() as u32;
-    let mut offsets_mul = max(toc_raw.entries.last().unwrap().end_sector + 1, 1) * (offsets_add + 1);
+    let mut offsets_mul = max(toc_raw.entries.last().unwrap().end_sector.wrapping_add(1), 1).wrapping_mul(offsets_add + 1);
 
     for (i, entry) in toc_raw.entries.iter().enumerate() {
-        offsets_add += entry.end_sector;
-        offsets_mul += max(entry.start_sector, 1) * (i as u32 + 1);
+        offsets_add = offsets_add.wrapping_add(entry.end_sector);
+        offsets_mul = offsets_mul.wrapping_add(max(entry.start_sector, 1).wrapping_mul(i as u32 + 1));
     }
 
     let freedb = raw_to_freedb(toc_raw.clone());
@@ -228,7 +228,7 @@ pub fn raw_to_gn(toc_raw: TocRaw) -> TocHash {
         0
     };
 
-    let offsets_str: Vec<String> = offsets.iter().map(|offset| (offset + pregap).to_string()).collect();
+    let offsets_str: Vec<String> = offsets.iter().map(|offset| offset.wrapping_add(pregap).to_string()).collect();
     
     TocHash::new(offsets_str.join(" "), String::default())
 }
@@ -253,7 +253,7 @@ pub fn raw_to_mcdi(toc_raw: TocRaw) -> TocHash {
         0
     };
 
-    let offsets_str: Vec<String> = offsets.iter().map(|offset| format!("{:X}", offset + pregap)).collect();
+    let offsets_str: Vec<String> = offsets.iter().map(|offset| format!("{:X}", offset.wrapping_add(pregap))).collect();
     let offsets_joined = offsets_str.join("+");
     
     TocHash::new(offsets_joined.clone(), format!("https://musicmatch-ssl.xboxlive.com/cdinfo/GetMDRCD.aspx?locale=409&geoid=f4&version=12.0.17134.48&userlocale=409&CD={}", offsets_joined))
@@ -276,7 +276,7 @@ pub fn raw_to_freedb(toc_raw: TocRaw) -> TocHash {
 }
 
 fn get_data_tracks(entries: &[TocEntry]) -> Result<u32, TocError> {
-    if entries.is_empty() {
+    if entries.is_empty() || entries.iter().any(|entry| entry.start_sector > entry.end_sector) {
         return Err(TocError);
     }
 
@@ -284,7 +284,7 @@ fn get_data_tracks(entries: &[TocEntry]) -> Result<u32, TocError> {
 
     for (idx, _) in entries.iter().enumerate() {
         if idx < last_idx {
-            if entries[idx].end_sector > entries[idx + 1].start_sector {
+            if entries[idx].end_sector >= entries[idx + 1].start_sector {
                 return Err(TocError);
             }
             let gap = entries[idx + 1].start_sector - entries[idx].end_sector - 1;

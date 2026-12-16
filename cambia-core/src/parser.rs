@@ -1,4 +1,5 @@
 pub use crate::extract::{self, Quartet, Ripper, ReadMode, Gap, Extractor, TrackExtractor};
+use crate::error::CambiaError;
 use crate::toc::Toc;
 use crate::track::TrackEntry;
 pub use crate::translate::Translator;
@@ -71,14 +72,14 @@ pub struct ParsedLogCombined {
 }
 
 pub trait Parser: Extractor + IntegrityChecker {
-    fn parse(&mut self) -> ParsedLog {
-        ParsedLog {
+    fn parse(&mut self) -> Result<ParsedLog, CambiaError> {
+        Ok(ParsedLog {
             ripper: self.extract_ripper(),
             ripper_version: self.extract_ripper_version(),
             release_info: self.extract_release_info(),
             language: self.extract_language(),
-            read_offset: self.extract_read_offset(),
-            combined_rw_offset: self.extract_combined_rw_offset(),
+            read_offset: self.extract_read_offset()?,
+            combined_rw_offset: self.extract_combined_rw_offset()?,
             drive: self.extract_drive(),
             media_type: self.extract_media_type(),
             accurate_stream: self.extract_accurate_stream(),
@@ -93,36 +94,36 @@ pub trait Parser: Extractor + IntegrityChecker {
             read_mode: self.extract_read_mode(),
             gap_handling: self.extract_gap_handling(),
             checksum: self.get_checksum(),
-            toc: self.extract_toc(),
-            tracks: self.extract_tracks(),
+            toc: self.extract_toc()?,
+            tracks: self.extract_tracks()?,
             id3_enabled: self.extract_id3_enabled(),
             audio_encoder: self.extract_audio_encoder(),
-        }
+        })
     }
 }
 
 pub trait ParserSingle: Translator {}
 
 pub trait ParserCombined: TranslatorCombined {
-    fn parse_combined(&self) -> ParsedLogCombined;
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError>;
 }
 
 pub trait ParserTrack: TrackExtractor {
-    fn parse_track(&self) -> TrackEntry {
-        TrackEntry {
+    fn parse_track(&self) -> Result<TrackEntry, CambiaError> {
+        Ok(TrackEntry {
             num: self.extract_num(),
             is_range: self.extract_is_range(),
             aborted: self.extract_is_aborted(),
             filenames: self.extract_filenames(),
-            peak_level: self.extract_peak_level(),
-            pregap_length: self.extract_pregap_length(),
+            peak_level: self.extract_peak_level()?,
+            pregap_length: self.extract_pregap_length()?,
             extraction_speed: self.extract_extraction_speed(),
             gain: self.extract_gain(),
             preemphasis: self.extract_preemphasis(),
             test_and_copy: self.extract_test_and_copy(),
-            errors: self.extract_errors(),
-            ar_info: self.extract_ar_info(),
-        }
+            errors: self.extract_errors()?,
+            ar_info: self.extract_ar_info()?,
+        })
     }
 }
 

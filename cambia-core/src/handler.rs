@@ -43,8 +43,8 @@ pub fn parse_log_bytes(id: Vec<u8>, log_raw: &[u8]) -> Result<CambiaResponse, Ca
 
     tracing::debug!("Log {}: {} encoding detected ", hex::encode(&res_id), encoded_log.orig_encoding);
 
-    let parsed_logs: ParsedLogCombined = match detect_ripper(encoded_log) {
-        Ok(parser) => parser.parse_combined(),
+    let parsed_logs: ParsedLogCombined = match detect_ripper(encoded_log).and_then(|parser| parser.parse_combined()) {
+        Ok(parsed_logs) => parsed_logs,
         Err(mut e) => {
             e.id = res_id;
             return Err(e)

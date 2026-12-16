@@ -1,6 +1,6 @@
 use simple_text_decode::DecodedText;
 
-use crate::{translate::TranslatorCombined, extract::{Ripper, Extractor, Quartet, ReadMode, Gap, TrackExtractor}, track::{TrackEntry, TestAndCopy}, toc::{TocEntry, Toc, TocRaw}, util::Time};
+use crate::{error::CambiaError, translate::TranslatorCombined, extract::{Ripper, Extractor, Quartet, ReadMode, Gap, TrackExtractor}, track::{TrackEntry, TestAndCopy}, toc::{TocEntry, Toc, TocRaw}, util::Time};
 
 use super::{eac_parser::EacParserSingle, ParsedLog, ParsedLogCombined, ParserCombined, Parser, IntegrityChecker, ParserTrack};
 
@@ -46,13 +46,13 @@ impl CueRipperParser {
 }
 
 impl ParserCombined for CueRipperParser {
-    fn parse_combined(&self) -> ParsedLogCombined {        
-        let parsed_logs: Vec<ParsedLog> = vec![CueRipperParserSingle::new(self.encoded_log.text.trim().to_owned()).parse()];
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {        
+        let parsed_logs: Vec<ParsedLog> = vec![CueRipperParserSingle::new(self.encoded_log.text.trim().to_owned()).parse()?];
 
-        ParsedLogCombined {
+        Ok(ParsedLogCombined {
             parsed_logs,
             encoding: self.encoded_log.orig_encoding.to_string()
-        }
+        })
     }
 }
 
@@ -78,11 +78,11 @@ impl CueRipperParserSingle {
 }
 
 impl Parser for CueRipperParserSingle {
-    fn parse(&mut self) -> ParsedLog {
+    fn parse(&mut self) -> Result<ParsedLog, CambiaError> {
         let captures = EAC_VARIANT.captures(&self.log);
         let parsed_log: ParsedLog = match captures {
             Some(_) => {
-                let mut eac_variant = EacParserSingle::new(self.log.trim().to_string()).parse();
+                let mut eac_variant = EacParserSingle::new(self.log.trim().to_string()).parse()?;
                 eac_variant.ripper = self.extract_ripper();
                 eac_variant.ripper_version = self.extract_ripper_version();
                 eac_variant.checksum = self.get_checksum();
@@ -94,8 +94,8 @@ impl Parser for CueRipperParserSingle {
                 ripper_version: self.extract_ripper_version(),
                 release_info: self.extract_release_info(),
                 language: self.extract_language(),
-                read_offset: self.extract_read_offset(),
-                combined_rw_offset: self.extract_combined_rw_offset(),
+                read_offset: self.extract_read_offset()?,
+                combined_rw_offset: self.extract_combined_rw_offset()?,
                 drive: self.extract_drive(),
                 media_type: self.extract_media_type(),
                 accurate_stream: self.extract_accurate_stream(),
@@ -110,13 +110,13 @@ impl Parser for CueRipperParserSingle {
                 read_mode: self.extract_read_mode(),
                 gap_handling: self.extract_gap_handling(),
                 checksum: self.get_checksum(),
-                toc: self.extract_toc(),
-                tracks: self.extract_tracks(),
+                toc: self.extract_toc()?,
+                tracks: self.extract_tracks()?,
                 id3_enabled: self.extract_id3_enabled(),
                 audio_encoder: self.extract_audio_encoder(),
             },
         };
-        parsed_log
+        Ok(parsed_log)
     }
 }
 
@@ -145,9 +145,9 @@ impl Extractor for CueRipperParserSingle {
         }
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
         let captures = READ_OFFSET_CORRECTION.captures(&self.log);
-        captures.map(|captures| captures.get(2).unwrap().as_str().parse::<i16>().unwrap())
+        Ok(captures.map(|captures| captures.get(2).unwrap().as_str().parse::<i16>().unwrap()))
     }
 
     fn extract_read_mode(&self) -> ReadMode {
@@ -175,24 +175,24 @@ impl Extractor for CueRipperParserSingle {
         Quartet::False
     }
 
-    fn extract_toc(&self) -> Toc {
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
         let mut entries: Vec<TocEntry> = Vec::new();
         let captures_all = TOC.captures_iter(&self.log);
 
         for captures in captures_all  {
             entries.push(TocEntry::new(
                 str::parse(&captures["track"]).unwrap(),
-                Time::from_mm_ss(&captures["start"]),
-                Time::from_mm_ss(&captures["length"]),
+                Time::from_mm_ss(&captures["start"])?,
+                Time::from_mm_ss(&captures["length"])?,
                 str::parse(&captures["start_sector"]).unwrap(),
                 str::parse(&captures["end_sector"]).unwrap(),
             ))
         }
 
-        Toc::new(TocRaw::new(entries))
+        Ok(Toc::new(TocRaw::new(entries)))
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         let mut tracks: Vec<TrackEntry> = Vec::new();
 
         let mut filename_all = FILENAME.captures_iter(&self.log);
@@ -208,10 +208,10 @@ impl Extractor for CueRipperParserSingle {
                 pregap,
                 peak_crc_all.next()
             );
-            tracks.push(track_parser.parse_track());
+            tracks.push(track_parser.parse_track()?);
         }
 
-        tracks
+        Ok(tracks)
     }
 }
 
@@ -243,15 +243,15 @@ impl<'a> TrackExtractor for CueRipperParserTrack<'a> {
         if self.filename.is_empty() { Vec::new() } else { vec![self.filename.clone()] }
     }
 
-    fn extract_peak_level(&self) -> Option<f64> {
-        match &self.peak_crc {
+    fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
+        Ok(match &self.peak_crc {
             Some(c) => c.name("peak").map(|v| v.as_str().parse::<f64>().unwrap() / 100.0),
             None => None,
-        }
+        })
     }
 
-    fn extract_pregap_length(&self) -> Option<Time> {
-        self.pregap.name("pregap").map(|v| Time::from_mm_ss_cs(v.as_str()))
+    fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
+        self.pregap.name("pregap").map(|v| Time::from_mm_ss_cs(v.as_str())).transpose()
     }
 
     fn extract_test_and_copy(&self) -> TestAndCopy {

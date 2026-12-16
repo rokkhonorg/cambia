@@ -1,0 +1,247 @@
+﻿Exact Audio Copy V1.3 from 2. September 2016
+
+EAC extraction logfile from 4. October 2017, 4:40
+
+Praga Khan & Jade 4 U / A Spoonful of Miracle
+
+Used drive  : BENQ    CDRW 5232X   Adapter: 1  ID: 3
+
+Read mode               : Secure
+Utilize accurate stream : Yes
+Defeat audio cache      : Yes
+Make use of C2 pointers : No
+
+Read offset correction                      : 738
+Overread into Lead-In and Lead-Out          : Yes
+Fill up missing offset samples with silence : Yes
+Delete leading and trailing silent blocks   : No
+Null samples used in CRC calculations       : Yes
+Used interface                              : Native Win32 interface for Win NT & 2000
+Gap handling                                : Appended to previous track
+
+Used output format              : User Defined Encoder
+Selected bitrate                : 896 kBit/s
+Quality                         : High
+Add ID3 tag                     : No
+Command line compressor         : C:\Program Files (x86)\Exact Audio Copy\Flac\flac.exe
+Additional command line options : -8 -V -T "ARTIST=%artist%" -T "TITLE=%title%" -T "ALBUM=%albumtitle%" -T "DATE=%year%" -T "TRACKNUMBER=%tracknr%" -T "TOTALTRACKS=%numtracks%" -T "GENRE=%genre%" -T "ALBUMARTIST=%albumartist%" -T "ALBUM ARTIST=%albumartist%" -T "COMMENT=EAC Secure Mode, Test & Copy, AccurateRip, FLAC -8" %source%
+
+
+TOC of the extracted CD
+
+     Track |   Start  |  Length  | Start sector | End sector 
+    ---------------------------------------------------------
+        1  |  0:00.00 |  5:04.17 |         0    |    22816   
+        2  |  5:04.17 |  3:45.38 |     22817    |    39729   
+        3  |  8:49.55 |  3:15.00 |     39730    |    54354   
+        4  | 12:04.55 |  4:25.42 |     54355    |    74271   
+        5  | 16:30.22 |  3:55.50 |     74272    |    91946   
+        6  | 20:25.72 |  3:11.48 |     91947    |   106319   
+        7  | 23:37.45 |  3:24.55 |    106320    |   121674   
+        8  | 27:02.25 |  3:43.55 |    121675    |   138454   
+        9  | 30:46.05 |  3:46.72 |    138455    |   155476   
+       10  | 34:33.02 |  3:48.35 |    155477    |   172611   
+       11  | 38:21.37 |  3:59.53 |    172612    |   190589   
+       12  | 42:21.15 |  3:53.67 |    190590    |   208131   
+
+
+Track  1
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\01 - Injected With a Poison.wav
+
+     Pre-gap length  0:00:02.00
+
+     Peak level 99.4 %
+     Extraction speed 5.5 X
+     Track quality 100.0 %
+     Test CRC E94F62E0
+     Copy CRC E94F62E0
+     Accurately ripped (confidence 1)  [60840BFB]  (AR v2)
+     Copy OK
+
+Track  2
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\02 - Phantasia Forever.wav
+
+     Pre-gap length  0:00:01.37
+
+     Peak level 99.4 %
+     Extraction speed 5.4 X
+     Track quality 100.0 %
+     Test CRC 8367A24C
+     Copy CRC 8367A24C
+     Accurately ripped (confidence 1)  [5B9E4730]  (AR v2)
+     Copy OK
+
+Track  3
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\03 - I Feel Good.wav
+
+     Pre-gap length  0:00:01.38
+
+     Peak level 99.4 %
+     Extraction speed 5.5 X
+     Track quality 100.0 %
+     Test CRC 7437948F
+     Copy CRC 7437948F
+     Accurately ripped (confidence 1)  [8C76046E]  (AR v2)
+     Copy OK
+
+Track  4
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\04 - Give Me Your Lovin'.wav
+
+     Pre-gap length  0:00:01.38
+
+     Peak level 99.4 %
+     Extraction speed 6.2 X
+     Track quality 100.0 %
+     Test CRC 793B4377
+     Copy CRC 793B4377
+     Accurately ripped (confidence 1)  [02C28CB3]  (AR v2)
+     Copy OK
+
+Track  5
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\05 - Rave Alert.wav
+
+     Pre-gap length  0:00:01.37
+
+     Peak level 99.3 %
+     Extraction speed 6.3 X
+     Track quality 100.0 %
+     Test CRC 98E2ED40
+     Copy CRC 98E2ED40
+     Accurately ripped (confidence 1)  [FB36CB71]  (AR v2)
+     Copy OK
+
+Track  6
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\06 - Moonday.wav
+
+     Pre-gap length  0:00:01.37
+
+     Peak level 99.3 %
+     Extraction speed 6.2 X
+     Track quality 100.0 %
+     Test CRC 6826A428
+     Copy CRC 6826A428
+     Accurately ripped (confidence 1)  [7E5E6377]  (AR v2)
+     Copy OK
+
+Track  7
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\07 - Travel Through Time.wav
+
+     Pre-gap length  0:00:01.38
+
+     Peak level 99.3 %
+     Extraction speed 6.5 X
+     Track quality 100.0 %
+     Test CRC 9F3627D5
+     Copy CRC 9F3627D5
+     Accurately ripped (confidence 1)  [ACD15B87]  (AR v2)
+     Copy OK
+
+Track  8
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\08 - God of Abraham.wav
+
+     Pre-gap length  0:00:01.38
+
+     Peak level 99.4 %
+     Extraction speed 6.3 X
+     Track quality 99.9 %
+     Test CRC 83653150
+     Copy CRC 83653150
+     Accurately ripped (confidence 1)  [5F22970F]  (AR v2)
+     Copy OK
+
+Track  9
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\09 - Flesh and Blood.wav
+
+     Pre-gap length  0:00:01.38
+
+     Peak level 99.4 %
+     Extraction speed 6.9 X
+     Track quality 100.0 %
+     Test CRC A6CA563E
+     Copy CRC A6CA563E
+     Accurately ripped (confidence 1)  [D28D1422]  (AR v2)
+     Copy OK
+
+Track 10
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\10 - Love Me Baby.wav
+
+     Pre-gap length  0:00:01.37
+
+     Peak level 99.6 %
+     Extraction speed 7.1 X
+     Track quality 100.0 %
+     Test CRC 3885CA3A
+     Copy CRC 3885CA3A
+     Accurately ripped (confidence 1)  [AEA2CD21]  (AR v2)
+     Copy OK
+
+Track 11
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\11 - I Will Survive.wav
+
+     Pre-gap length  0:00:01.37
+
+     Peak level 99.4 %
+     Extraction speed 6.8 X
+     Track quality 99.9 %
+     Test CRC 954AB84E
+     Copy CRC 954AB84E
+     Accurately ripped (confidence 1)  [DB86D5B4]  (AR v2)
+     Copy OK
+
+Track 12
+
+     Filename E:\PT\Praga Khan & Jade 4 U - A Spoonful of Miracle (1993) [FLAC] {AVCD-11099}\12 - Love - Peace - Freedom.wav
+
+     Pre-gap length  0:00:01.38
+
+     Peak level 99.4 %
+     Extraction speed 7.7 X
+     Track quality 100.0 %
+     Test CRC B55A6218
+     Copy CRC B55A6218
+     Accurately ripped (confidence 1)  [8854E98B]  (AR v2)
+     Copy OK
+
+
+All tracks accurately ripped
+
+No errors occurred
+
+End of status report
+
+---- AcoustID Plugin V1.2.0
+
+Total fingerprints: 12
+
+
+---- CUETools DB Plugin V2.1.6
+
+[CTDB TOCID: dco0sNAlueI51Gt7OOym4RaC24c-] found
+Submit result: dco0sNAlueI51Gt7OOym4RaC24c- has been confirmed
+Track | CTDB Status
+  1   | (2/2) Accurately ripped
+  2   | (2/2) Accurately ripped
+  3   | (2/2) Accurately ripped
+  4   | (2/2) Accurately ripped
+  5   | (2/2) Accurately ripped
+  6   | (2/2) Accurately ripped
+  7   | (2/2) Accurately ripped
+  8   | (2/2) Accurately ripped
+  9   | (2/2) Accurately ripped
+ 10   | (2/2) Accurately ripped
+ 11   | (2/2) Accurately ripped
+ 12   | (2/2) Accurately ripped
+
+
+==== Log checksum 677D13C0B29F06B15681C67DBBB5BB6B45BA24A13B5092F544D72CD27E531828 ====

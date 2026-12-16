@@ -8,7 +8,7 @@ use phf::OrderedMap;
 use regex::{Regex, RegexBuilder};
 use rayon::prelude::*;
 
-use crate::{extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange, AccurateRipUnit}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{error::CambiaError, extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange, AccurateRipUnit}, translate::{Translator, TranslatorCombined}, util::{parse_value, Time}};
 use simple_text_decode::DecodedText;
 
 use self::{translation_table::{LANGS, L_DUMMY_MAP, L_47AB3DF2_MAP}, rijndael::Rijndael};
@@ -141,17 +141,17 @@ impl EacParserSingle {
 }
 
 impl ParserCombined for EacParser {
-    fn parse_combined(&self) -> ParsedLogCombined {
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
         let split_logs = self.split_combined();
 
         let parsed_logs: Vec<ParsedLog> = split_logs.par_iter().map(
             |split_log| EacParserSingle::new(split_log.trim().to_string()).parse()
-        ).collect();
+        ).collect::<Result<_, _>>()?;
         
-        ParsedLogCombined {
+        Ok(ParsedLogCombined {
             parsed_logs,
             encoding: self.encoded_log.orig_encoding.to_string()
-        }
+        })
     }
 }
 
@@ -196,14 +196,14 @@ impl Extractor for EacParserSingle {
         }
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
         let captures = READ_OFFSET_CORRECTION.captures(&self.translated_log);
-        captures.map(|captures| captures.get(2).unwrap().as_str().parse::<i16>().unwrap())
+        captures.map(|captures| parse_value(&captures[2])).transpose()
     }
 
-    fn extract_combined_rw_offset(&self) -> Option<i32> {
+    fn extract_combined_rw_offset(&self) -> Result<Option<i32>, CambiaError> {
         let captures = COMBINED_OFFSET_CORRECTION.captures(&self.translated_log);
-        captures.map(|captures| captures.get(2).unwrap().as_str().parse::<i32>().unwrap())
+        captures.map(|captures| parse_value(&captures[2])).transpose()
     }
 
     fn extract_language(&self) -> String {
@@ -337,24 +337,24 @@ impl Extractor for EacParserSingle {
         }
     }
 
-    fn extract_toc(&self) -> Toc {
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
         let mut entries: Vec<TocEntry> = Vec::new();
         let captures_all = TOC.captures_iter(&self.translated_log);
 
         for captures in captures_all  {
             entries.push(TocEntry::new(
-                str::parse(&captures["track"]).unwrap(),
-                Time::from_mm_ss(&captures["start"]),
-                Time::from_mm_ss(&captures["length"]),
-                str::parse(&captures["start_sector"]).unwrap(),
-                str::parse(&captures["end_sector"]).unwrap(),
+                parse_value(&captures["track"])?,
+                Time::from_mm_ss(&captures["start"])?,
+                Time::from_mm_ss(&captures["length"])?,
+                parse_value(&captures["start_sector"])?,
+                parse_value(&captures["end_sector"])?,
             ))
         }
 
-        Toc::new(TocRaw::new(entries))
+        Ok(Toc::new(TocRaw::new(entries)))
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         let mut tracks: Vec<TrackEntry> = Vec::new();
 
         let null_flag = self.extract_use_null_samples();
@@ -364,15 +364,15 @@ impl Extractor for EacParserSingle {
 
         for captures in captures_all_split {
             let track_parser = EacParserTrack::new(false, null_flag, captures.get(0).unwrap().as_str().to_string());
-            tracks.push(track_parser.parse_track())
+            tracks.push(track_parser.parse_track()?)
         }
 
         for captures in captures_all_range {
             let track_parser = EacParserTrack::new(true, null_flag, captures.get(0).unwrap().as_str().to_string());
-            tracks.push(track_parser.parse_track())
+            tracks.push(track_parser.parse_track()?)
         }
 
-        tracks
+        Ok(tracks)
     }
 }
 
@@ -512,13 +512,13 @@ impl TrackExtractor for EacParserTrack {
         if filename.is_empty() { Vec::new() } else { vec![filename] }
     }
 
-    fn extract_peak_level(&self) -> Option<f64> {
-        self.optional_match::<f64>(&PEAK_LEVEL).map(|val| val / 100.0)
+    fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
+        Ok(self.optional_match::<f64>(&PEAK_LEVEL).map(|val| val / 100.0))
     }
 
-    fn extract_pregap_length(&self) -> Option<Time> {
+    fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
         let captures = PREGAP.captures(&self.raw);
-        captures.map(|captures| Time::from_h_mm_ss(captures.name("time").unwrap().as_str()))
+        captures.map(|captures| Time::from_h_mm_ss(captures.name("time").unwrap().as_str())).transpose()
     }
 
     fn extract_extraction_speed(&self) -> Option<f64> {
@@ -536,20 +536,20 @@ impl TrackExtractor for EacParserTrack {
         }
     }
 
-    fn extract_errors(&self) -> TrackError {
+    fn extract_errors(&self) -> Result<TrackError, CambiaError> {
         let captures_all = ERROR.captures_iter(&self.raw);
         let mut read_errors: Vec<TrackErrorRange> = Vec::new();
         let mut jitter_errors: Vec<TrackErrorRange> = Vec::new();
 
         for captures in captures_all {
             let error_type = captures.name("type").unwrap().as_str();
-            let start = Time::from_h_mm_ss(captures.name("start").unwrap().as_str());
+            let start = Time::from_h_mm_ss(captures.name("start").unwrap().as_str())?;
             let error_range: TrackErrorRange;
 
             if let Some(end) = captures.name("end") {
-                error_range = TrackErrorRange::new_from_end(start, Time::from_h_mm_ss(end.as_str()));
+                error_range = TrackErrorRange::new_from_end(start, Time::from_h_mm_ss(end.as_str())?);
             } else {
-                error_range = TrackErrorRange::new(start, Time::from_ss("0"))
+                error_range = TrackErrorRange::new(start, Time::from_ss("0")?)
             }
 
             match error_type {
@@ -559,31 +559,31 @@ impl TrackExtractor for EacParserTrack {
             }
         }
 
-        TrackError::new_eac(
+        Ok(TrackError::new_eac(
             TrackErrorData::new(read_errors.len() as u32, read_errors),
             TrackErrorData::new(jitter_errors.len() as u32, jitter_errors)
-        )
+        ))
     }
 
-    fn extract_ar_info(&self) -> Vec<AccurateRipUnit> {
+    fn extract_ar_info(&self) -> Result<Vec<AccurateRipUnit>, CambiaError> {
         let mut ars: Vec<AccurateRipUnit> = Vec::new();
 
         // AR enabled but not found in database
         if AR_NO_DB.is_match(&self.raw) {
             ars.push(AccurateRipUnit::new_eac_notfound());
-            return ars;
+            return Ok(ars);
         }
 
         if let Some(ar_f_raw) = AR_FOUND.captures(&self.raw) {
-            let version = ar_f_raw.name("version").unwrap().as_str().parse::<u8>().unwrap();
+            let version = parse_value(&ar_f_raw["version"])?;
             let sign = ar_f_raw.name("sign").unwrap().as_str().to_owned();
-            let matching = ar_f_raw.name("cm").unwrap().as_str().parse::<u32>().unwrap();
+            let matching = parse_value(&ar_f_raw["cm"])?;
             ars.push(AccurateRipUnit::new_eac(version, sign, matching));
         } else if let Some(ar_m_raw) = AR_MISMATCH.captures(&self.raw) {
-            let version = ar_m_raw.name("version").unwrap().as_str().parse::<u8>().unwrap();
+            let version = parse_value(&ar_m_raw["version"])?;
             let sign = ar_m_raw.name("sign").unwrap().as_str().to_owned();
             let offset_sign = ar_m_raw.name("off_sign").unwrap().as_str().to_owned();
-            let matching = ar_m_raw.name("cm").unwrap().as_str().parse::<u32>().unwrap();
+            let matching = parse_value(&ar_m_raw["cm"])?;
             ars.push(AccurateRipUnit::new_eac_mismatch(version, sign, offset_sign, matching));
         }
 
@@ -591,7 +591,7 @@ impl TrackExtractor for EacParserTrack {
             ars.push(AccurateRipUnit::new_disabled());
         }
         
-        ars
+        Ok(ars)
     }
 }
 

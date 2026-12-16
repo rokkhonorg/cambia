@@ -2,7 +2,7 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{extract::{Extractor, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{error::CambiaError, extract::{Extractor, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
 use simple_text_decode::DecodedText;
 
 use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
@@ -79,13 +79,13 @@ impl FreacParserSingle {
 }
 
 impl ParserCombined for FreacParser {
-    fn parse_combined(&self) -> ParsedLogCombined {
-        let parsed_logs: Vec<ParsedLog> = vec![FreacParserSingle::new(self.encoded_log.text.trim().to_string()).parse()];
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
+        let parsed_logs: Vec<ParsedLog> = vec![FreacParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
-        ParsedLogCombined {
+        Ok(ParsedLogCombined {
             parsed_logs,
             encoding: self.encoded_log.orig_encoding.to_string()
-        }
+        })
     }
 }
 
@@ -124,8 +124,8 @@ impl Extractor for FreacParserSingle {
         self.string_match(&USED_DRIVE)
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
-        self.optional_match::<i16>(&READ_OFFSET)
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
+        Ok(self.optional_match::<i16>(&READ_OFFSET))
     }
 
     fn extract_audio_encoder(&self) -> Vec<String> {
@@ -133,21 +133,21 @@ impl Extractor for FreacParserSingle {
         if encoder.is_empty() { Vec::new() } else { vec![encoder] }
     }
 
-    fn extract_toc(&self) -> Toc {
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
         let entries: Vec<TocEntry> = TOC.captures_iter(&self.log).filter_map(|captures| {
             Some(TocEntry::new(
                 captures["track"].parse::<u32>().ok()?,
-                Time::from_mm_ss_ff(&captures["start"]),
-                Time::from_mm_ss_ff(&captures["length"]),
+                Time::from_mm_ss_ff(&captures["start"]).ok()?,
+                Time::from_mm_ss_ff(&captures["length"]).ok()?,
                 captures["start_sector"].parse::<u32>().ok()?,
                 captures["end_sector"].parse::<u32>().ok()?,
             ))
         }).collect();
 
-        Toc::new(TocRaw::new(entries))
+        Ok(Toc::new(TocRaw::new(entries)))
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         self.tracks().iter().map(|track| track.parse_track()).collect()
     }
 }
@@ -209,15 +209,15 @@ impl TrackExtractor for FreacParserTrack {
         TestAndCopy::new_no_skipzero(String::new(), self.string_match(&CRC).to_uppercase())
     }
 
-    fn extract_ar_info(&self) -> Vec<AccurateRipUnit> {
+    fn extract_ar_info(&self) -> Result<Vec<AccurateRipUnit>, CambiaError> {
         let Some(captures) = AR.captures(&self.raw) else {
-            return Vec::new();
+            return Ok(Vec::new());
         };
 
         let sign = captures["sign"].to_uppercase();
         let status = if AR_FOUND.is_match(&self.raw) { AccurateRipStatus::Match } else { AccurateRipStatus::Mismatch };
         let confidence = captures["cm"].parse::<u32>().ok().map(|cm| AccurateRipConfidence::new(Some(cm), None, AccurateRipOffset::Same));
 
-        vec![AccurateRipUnit::new(captures["version"].parse::<u8>().ok(), sign.clone(), sign, confidence, status)]
+        Ok(vec![AccurateRipUnit::new(captures["version"].parse::<u8>().ok(), sign.clone(), sign, confidence, status)])
     }
 }

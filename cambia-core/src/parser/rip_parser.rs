@@ -2,7 +2,7 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{extract::{Extractor, Quartet, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{error::CambiaError, extract::{Extractor, Quartet, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
 use simple_text_decode::DecodedText;
 
 use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
@@ -101,13 +101,13 @@ impl RipParserSingle {
 }
 
 impl ParserCombined for RipParser {
-    fn parse_combined(&self) -> ParsedLogCombined {
-        let parsed_logs: Vec<ParsedLog> = vec![RipParserSingle::new(self.encoded_log.text.trim().to_string()).parse()];
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
+        let parsed_logs: Vec<ParsedLog> = vec![RipParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
-        ParsedLogCombined {
+        Ok(ParsedLogCombined {
             parsed_logs,
             encoding: self.encoded_log.orig_encoding.to_string()
-        }
+        })
     }
 }
 
@@ -149,8 +149,8 @@ impl Extractor for RipParserSingle {
         DRIVE_TRIM.replace(&drive, "").trim().to_string()
     }
 
-    fn extract_read_offset(&self) -> Option<i16> {
-        self.optional_match::<i16>(&READ_OFFSET)
+    fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
+        Ok(self.optional_match::<i16>(&READ_OFFSET))
     }
 
     fn extract_accurate_stream(&self) -> Quartet {
@@ -165,21 +165,21 @@ impl Extractor for RipParserSingle {
         }
     }
 
-    fn extract_toc(&self) -> Toc {
+    fn extract_toc(&self) -> Result<Toc, CambiaError> {
         let entries: Vec<TocEntry> = TOC.captures_iter(&self.log).filter_map(|captures| {
             Some(TocEntry::new(
                 captures["track"].parse::<u32>().ok()?,
-                Time::from_mm_ss_ff(&captures["start"]),
-                Time::from_mm_ss_ff(&captures["length"]),
+                Time::from_mm_ss_ff(&captures["start"]).ok()?,
+                Time::from_mm_ss_ff(&captures["length"]).ok()?,
                 captures["start_sector"].parse::<u32>().ok()?,
                 captures["end_sector"].parse::<u32>().ok()?,
             ))
         }).collect();
 
-        Toc::new(TocRaw::new(entries))
+        Ok(Toc::new(TocRaw::new(entries)))
     }
 
-    fn extract_tracks(&self) -> Vec<TrackEntry> {
+    fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         self.tracks().iter().map(|track| track.parse_track()).collect()
     }
 }
@@ -229,18 +229,18 @@ impl TrackExtractor for RipParserTrack {
         if filename.is_empty() { Vec::new() } else { vec![filename] }
     }
 
-    fn extract_peak_level(&self) -> Option<f64> {
-        self.optional_match::<f64>(&PEAK_LEVEL)
+    fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
+        Ok(self.optional_match::<f64>(&PEAK_LEVEL))
     }
 
     fn extract_gain(&self) -> Option<f64> {
         self.optional_match::<f64>(&GAIN)
     }
 
-    fn extract_ar_info(&self) -> Vec<AccurateRipUnit> {
+    fn extract_ar_info(&self) -> Result<Vec<AccurateRipUnit>, CambiaError> {
         let sign = self.string_match(&AR_SIGN);
         if sign.is_empty() {
-            return Vec::new();
+            return Ok(Vec::new());
         }
 
         let sign = low32(&sign);
@@ -251,6 +251,6 @@ impl TrackExtractor for RipParserTrack {
             _ => AccurateRipStatus::Mismatch,
         };
 
-        vec![AccurateRipUnit::new(None, sign.clone(), sign, confidence, status)]
+        Ok(vec![AccurateRipUnit::new(None, sign.clone(), sign, confidence, status)])
     }
 }
