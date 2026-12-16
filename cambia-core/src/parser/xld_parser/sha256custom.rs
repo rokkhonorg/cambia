@@ -83,10 +83,7 @@ impl Sha256Custom {
             }
         }
 
-        let mut encrypted_bytes: Vec<u8> = Vec::new();
-        for i in 0..self.state.len() {
-            encrypted_bytes.extend(self.state[i].to_be_bytes());
-        }
+        let encrypted_bytes: Vec<u8> = self.state.iter().flat_map(|word| word.to_be_bytes()).collect();
 
         hex::encode(encrypted_bytes)
     }
