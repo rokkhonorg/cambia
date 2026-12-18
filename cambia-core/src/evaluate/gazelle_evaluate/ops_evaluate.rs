@@ -23,7 +23,6 @@ use super::{
 use rayon::prelude::*;
 use regex::{Regex, RegexBuilder};
 use semver::{BuildMetadata, Prerelease, Version};
-use serde_yaml::from_str;
 use strum::IntoEnumIterator;
 
 lazy_static! {
@@ -539,7 +538,7 @@ impl Evaluator for OpsEvaluator {
         for gazelle_deduction_fail in GazelleDeductionFail::iter() {
             if OpsEvaluator::check_fail(parsed_log, gazelle_deduction_fail) {
                 let deduction = gazelle_deduction_fail.deduct(parsed_log);
-                score -= from_str::<i32>(deduction.unit_score.as_str()).unwrap();
+                score -= deduction.unit_score.parse::<i32>().unwrap();
                 deductions.push(deduction);
                 return Evaluation::new(score.to_string(), deductions);
             }
@@ -558,7 +557,7 @@ impl Evaluator for OpsEvaluator {
             .collect();
         let score_release: i32 = deductions_release
             .iter()
-            .map(|deduction| from_str::<i32>(deduction.unit_score.as_str()).unwrap())
+            .map(|deduction| deduction.unit_score.parse::<i32>().unwrap())
             .sum();
 
         deductions.append(&mut deductions_release);
@@ -608,7 +607,7 @@ impl Evaluator for OpsEvaluator {
 
         let score_track: i32 = deductions_track
             .iter()
-            .map(|deduction| from_str::<i32>(deduction.unit_score.as_str()).unwrap())
+            .map(|deduction| deduction.unit_score.parse::<i32>().unwrap())
             .sum();
 
         deductions.append(&mut deductions_track);

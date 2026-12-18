@@ -29,14 +29,16 @@ pub mod xld_parser;
 
 use regex::Regex;
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "ts")]
 use ts_rs::TS;
 
 use self::extract::{MediaType, ReleaseInfo};
 
 // TODO: I need to revisit this and make some fields optional
 // Current thought is to make an enum that holds different RipperTypeOptionalData fields in each variant
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct ParsedLog {
     pub ripper: Ripper,
     pub ripper_version: String,
@@ -64,8 +66,9 @@ pub struct ParsedLog {
     pub audio_encoder: Vec<String>,
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct ParsedLogCombined {
     pub parsed_logs: Vec<ParsedLog>,
     pub encoding: String,

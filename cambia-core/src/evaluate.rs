@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "ts")]
 use ts_rs::TS;
 
 use crate::parser::{ParsedLog, ParsedLogCombined};
@@ -7,8 +8,9 @@ pub mod gazelle_evaluate;
 // #[cfg(feature = "cambia_ev")]
 // pub mod cambia_evaluate;
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum EvaluatorType {
     Cambia,
     RED,
@@ -16,15 +18,17 @@ pub enum EvaluatorType {
 }
 
 // Ease of grouping on downstream
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum EvaluationUnitScope {
     Release,
     Track(Option<u8>),
 }
 
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum EvaluationUnitClass {
     Critical,
     Bad,
@@ -34,8 +38,9 @@ pub enum EvaluationUnitClass {
 }
 
 // This will be used to indicate which field in the log is relevant to a EvaluationUnit
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum EvaluationUnitField {
     Encoding,
     RipperVersion,
@@ -75,8 +80,9 @@ pub enum EvaluationUnitField {
 }
 
 // This holds the reasoning for the smallest unit of evaluation
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct EvaluationUnitData {
     pub scope: EvaluationUnitScope,
     pub field: EvaluationUnitField,
@@ -85,23 +91,26 @@ pub struct EvaluationUnitData {
 }
 
 // Output from a single evaluator
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct EvaluationCombined {
     pub evaluator: EvaluatorType,
     pub combined_score: String,
     pub evaluations: Vec<Evaluation>,
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct Evaluation {
     pub score: String,
     pub evaluation_units: Vec<EvaluationUnit>,
 }
 
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct EvaluationUnit {
     pub unit_score: String,
     pub data: EvaluationUnitData,

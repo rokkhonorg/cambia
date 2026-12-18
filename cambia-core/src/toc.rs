@@ -4,13 +4,15 @@ use base64::{
 use serde::{Deserialize, Serialize};
 use sha1::{Digest, Sha1};
 use std::cmp::max;
+#[cfg(feature = "ts")]
 use ts_rs::TS;
 use urlencoding::encode;
 
 use crate::util::Time;
 
-#[derive(Serialize, Deserialize, Clone, Copy, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Clone, Copy)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct TocEntry {
     pub track: u32,
     pub start: Time,
@@ -19,23 +21,26 @@ pub struct TocEntry {
     pub end_sector: u32,
 }
 
-#[derive(Serialize, Deserialize, Clone, Default, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Clone, Default)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct TocRaw {
     pub entries: Vec<TocEntry>,
     pub lead_out: u32,
     pub data_tracks: u32,
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct TocHash {
     pub hash: String,
     pub url: String,
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct Toc {
     pub raw: TocRaw,
     pub mbz: TocHash,

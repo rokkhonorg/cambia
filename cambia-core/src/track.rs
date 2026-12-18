@@ -1,10 +1,12 @@
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "ts")]
 use ts_rs::TS;
 
 use crate::{integrity::Integrity, util::Time};
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct TrackEntry {
     pub num: u8,
     pub is_range: bool,
@@ -20,8 +22,9 @@ pub struct TrackEntry {
     pub ar_info: Vec<AccurateRipUnit>,
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct TestAndCopy {
     pub test_hash: String,
     pub copy_hash: String,
@@ -31,8 +34,9 @@ pub struct TestAndCopy {
     pub integrity_skipzero: Integrity,
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct AccurateRipUnit {
     pub version: Option<u8>,
     pub sign: String,
@@ -131,22 +135,25 @@ impl AccurateRipUnit {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, TS, Clone, Copy)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, PartialEq, Clone, Copy)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum AccurateRipOffset {
     Same,
     Different(Option<i16>),
 }
 
-#[derive(Serialize, Deserialize, PartialEq, TS, Clone, Copy)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, PartialEq, Clone, Copy)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum AccurateRipConfidenceTotal {
     All(u32),
     Version(u32),
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct AccurateRipConfidence {
     pub matching: Option<u32>,
     pub total: Option<AccurateRipConfidenceTotal>,
@@ -167,8 +174,9 @@ impl AccurateRipConfidence {
     }
 }
 
-#[derive(Serialize, Deserialize, PartialEq, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, PartialEq)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum AccurateRipStatus {
     Match,
     Mismatch,
@@ -178,8 +186,9 @@ pub enum AccurateRipStatus {
 }
 
 // TODO: Append [key: string]: TrackErrorData
-#[derive(Serialize, Deserialize, Default, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Default)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct TrackError {
     #[serde(skip_serializing_if = "TrackErrorData::is_default")]
     pub read: TrackErrorData,
@@ -229,15 +238,17 @@ pub struct TrackError {
     pub missing_samples: TrackErrorData,
 }
 
-#[derive(Serialize, Deserialize, Default, PartialEq, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Default, PartialEq)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct TrackErrorData {
     pub count: u32,
     pub ranges: Vec<TrackErrorRange>,
 }
 
-#[derive(Serialize, Deserialize, PartialEq, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, PartialEq)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct TrackErrorRange {
     pub start: Time,
     pub length: Time,
