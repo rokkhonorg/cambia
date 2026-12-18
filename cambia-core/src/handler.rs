@@ -3,7 +3,8 @@ use xxhash_rust::xxh3::xxh3_64;
 
 use crate::error::CambiaError;
 use crate::util::{first_line};
-use crate::evaluate::{EvaluationCombined, Evaluator};
+#[cfg(feature = "ops_ev")]
+use crate::evaluate::Evaluator;
 use crate::parser::{ParserCombined, ParsedLogCombined};
 use crate::response::CambiaResponse;
 
@@ -51,14 +52,14 @@ pub fn parse_log_bytes(id: Vec<u8>, log_raw: &[u8]) -> Result<CambiaResponse, Ca
         },
     };
 
-    let evaluation_combined: Vec<EvaluationCombined> = vec![
-		#[cfg(feature = "ops_ev")]
-        crate::evaluate::gazelle_evaluate::ops_evaluate::OpsEvaluator::new().evaluate_combined(&parsed_logs),
-		// #[cfg(feature = "cambia_ev")]
-		// crate::evaluate::cambia_evaluate::CambiaEvaluator::new().evaluate_combined(&parsed_logs),
-    ];
-    
-    Ok(CambiaResponse::new(res_id, parsed_logs, evaluation_combined))
+    Ok(CambiaResponse {
+        id: res_id,
+        #[cfg(feature = "ops_ev")]
+        ops_evaluation: crate::evaluate::gazelle_evaluate::ops_evaluate::OpsEvaluator::new().evaluate_combined(&parsed_logs),
+        // #[cfg(feature = "cambia_ev")]
+        // cambia_evaluation: crate::evaluate::cambia_evaluate::CambiaEvaluator::new().evaluate_combined(&parsed_logs),
+        parsed: parsed_logs,
+    })
 }
 
 pub fn translate_log_bytes(log_raw: Vec<u8>) -> Result<String, CambiaError> {

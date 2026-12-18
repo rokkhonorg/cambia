@@ -11,7 +11,7 @@ pub mod red_evaluate;
 pub mod ops_evaluate;
 
 pub trait GazelleEvaluator: Evaluator {
-    fn deduct(&mut self, data: dyn GazelleDeductionData) -> EvaluationUnit;
+    fn deduct(&mut self, data: dyn GazelleDeductionData) -> EvaluationUnit<i32>;
 }
 
 pub trait GazelleDeductionData {
@@ -20,7 +20,7 @@ pub trait GazelleDeductionData {
 
 pub trait GazelleDeduction {
     // TODO: Do we need to send the ParsedLog for a single use case (drive not in DB check)?
-    fn deduct(&self, parsed_log: &ParsedLog) -> EvaluationUnit;
+    fn deduct(&self, parsed_log: &ParsedLog) -> EvaluationUnit<i32>;
 }
 
 #[derive(Serialize, Deserialize, EnumIter, Clone, Copy)]

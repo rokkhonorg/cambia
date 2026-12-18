@@ -6,7 +6,6 @@ use super::{GazelleDeductionData, GazelleDeductionFail, GazelleDeductionRelease,
 
 use regex::{Regex, RegexBuilder};
 use semver::{Version, Prerelease, BuildMetadata};
-use serde_yaml::from_str;
 use strum::IntoEnumIterator;
 use rayon::prelude::*;
 
@@ -206,19 +205,19 @@ impl OpsEvaluator {
 }
 
 impl GazelleDeduction for GazelleDeductionFail {
-    fn deduct(&self, _parsed_log: &ParsedLog) -> EvaluationUnit {
+    fn deduct(&self, _parsed_log: &ParsedLog) -> EvaluationUnit<i32> {
         let deduction_score: u32 = match &self {
             GazelleDeductionFail::UnknownEncoding => 100,
             GazelleDeductionFail::UnknownRipper => 100,
             GazelleDeductionFail::WhipperVersionLowerLimit => 100,
             GazelleDeductionFail::CouldNotParseWhipper => 100,
         };
-        EvaluationUnit::new_from_u32(deduction_score, self.get_deduction_data())
+        EvaluationUnit::new(deduction_score as i32, self.get_deduction_data())
     }
 }
 
 impl GazelleDeduction for GazelleDeductionRelease {
-    fn deduct(&self, parsed_log: &ParsedLog) -> EvaluationUnit {
+    fn deduct(&self, parsed_log: &ParsedLog) -> EvaluationUnit<i32> {
         let deduction_score: u32 = match &self {
             GazelleDeductionRelease::VirtualDrive => 20,
             GazelleDeductionRelease::NullDrive => 20,
@@ -260,12 +259,12 @@ impl GazelleDeduction for GazelleDeductionRelease {
             GazelleDeductionRelease::NotSecureCrcMismatch => 20,
             GazelleDeductionRelease::NotSecureNoTC => 40,
         };
-        EvaluationUnit::new_from_u32(deduction_score, self.get_deduction_data())
+        EvaluationUnit::new(deduction_score as i32, self.get_deduction_data())
     }
 }
 
 impl GazelleDeduction for GazelleDeductionTrack {
-    fn deduct(&self, _parsed_log: &ParsedLog) -> EvaluationUnit {
+    fn deduct(&self, _parsed_log: &ParsedLog) -> EvaluationUnit<i32> {
         let deduction_score: u32 = match &self {
             GazelleDeductionTrack::CouldNotVerifyFilenameTooLong => 0,
             GazelleDeductionTrack::CouldNotVerifyFilenameOrExt => 1,
@@ -290,21 +289,23 @@ impl GazelleDeduction for GazelleDeductionTrack {
             GazelleDeductionTrack::InconsistenciesInErrorSectors(inconsistency_count) => min(*inconsistency_count, 10),
             GazelleDeductionTrack::DamagedSectors(damaged_sector_count) => min(*damaged_sector_count, 10),
         };
-        EvaluationUnit::new_from_u32(deduction_score, self.get_deduction_data())
+        EvaluationUnit::new(deduction_score as i32, self.get_deduction_data())
     }
 }
 
 impl Evaluator for OpsEvaluator {
-    fn evaluate_combined(&mut self, plc: &ParsedLogCombined) -> EvaluationCombined {
-        let mut evaluations: Vec<Evaluation> = Vec::new();
-        let mut track_deduction_map: HashMap<usize, Vec<EvaluationUnit>> = HashMap::new();
-        let mut release_deduction_set: HashSet<EvaluationUnit> = HashSet::new();
+    type Score = i32;
+
+    fn evaluate_combined(&mut self, plc: &ParsedLogCombined) -> EvaluationCombined<i32> {
+        let mut evaluations: Vec<Evaluation<i32>> = Vec::new();
+        let mut track_deduction_map: HashMap<usize, Vec<EvaluationUnit<i32>>> = HashMap::new();
+        let mut release_deduction_set: HashSet<EvaluationUnit<i32>> = HashSet::new();
 
         // This is wrong on so many levels but it's how OPS implements it
         // TODO: This probably isn't efficient, should drop storing entire deductions in the map and only keep the scores
         for log in plc.parsed_logs.iter() {
             let evaluation = self.evaluate(log);
-            let mut log_track_deduction_map: HashMap<usize, Vec<EvaluationUnit>> = HashMap::new();
+            let mut log_track_deduction_map: HashMap<usize, Vec<EvaluationUnit<i32>>> = HashMap::new();
 
             for deduction in evaluation.evaluation_units.iter() {
                 match deduction.data.scope {
@@ -354,31 +355,31 @@ impl Evaluator for OpsEvaluator {
         // Deduction aggregates
         let release_deduction_score: i32 = release_deduction_set
                                             .into_iter()
-                                            .map(|x| x.unit_score.parse::<i32>().unwrap())
+                                            .map(|x| x.unit_score)
                                             .sum();
         let track_deduction_score: i32 = track_deduction_map
                                             .values()
-                                            .flat_map(|ds| ds.iter().map(|d| d.unit_score.parse::<i32>().unwrap_or_default()))
+                                            .flat_map(|ds| ds.iter().map(|d| d.unit_score))
                                             .sum();
         
         let combined_score: i32 = 100 - release_deduction_score - track_deduction_score;
-        EvaluationCombined::new(EvaluatorType::OPS, combined_score.to_string(), evaluations)
+        EvaluationCombined::new(EvaluatorType::OPS, combined_score, evaluations)
     }
 
-    fn evaluate(&mut self, parsed_log: &ParsedLog) -> Evaluation {
+    fn evaluate(&mut self, parsed_log: &ParsedLog) -> Evaluation<i32> {
         let mut score: i32 = 100_i32;
-        let mut deductions: Vec<EvaluationUnit> = Vec::new();
+        let mut deductions: Vec<EvaluationUnit<i32>> = Vec::new();
 
         for gazelle_deduction_fail in GazelleDeductionFail::iter() {
             if OpsEvaluator::check_fail(parsed_log, gazelle_deduction_fail) {
                 let deduction = gazelle_deduction_fail.deduct(parsed_log);
-                score -= from_str::<i32>(deduction.unit_score.as_str()).unwrap();
+                score -= deduction.unit_score;
                 deductions.push(deduction);
-                return Evaluation::new(score.to_string(), deductions);
+                return Evaluation::new(score, deductions);
             }
         }
 
-        let mut deductions_release: Vec<EvaluationUnit> = GazelleDeductionRelease::iter()
+        let mut deductions_release: Vec<EvaluationUnit<i32>> = GazelleDeductionRelease::iter()
             .par_bridge()
             .filter_map(|gazelle_deduction_release| {
                 if OpsEvaluator::check_release(parsed_log, gazelle_deduction_release) {
@@ -391,7 +392,7 @@ impl Evaluator for OpsEvaluator {
             .collect();
         let score_release: i32 = deductions_release
             .iter()
-            .map(|deduction| from_str::<i32>(deduction.unit_score.as_str()).unwrap())
+            .map(|deduction| deduction.unit_score)
             .sum();
 
         deductions.append(&mut deductions_release);
@@ -424,12 +425,12 @@ impl Evaluator for OpsEvaluator {
 
         let score_track: i32 = deductions_track
             .iter()
-            .map(|deduction| from_str::<i32>(deduction.unit_score.as_str()).unwrap())
+            .map(|deduction| deduction.unit_score)
             .sum();
 
         deductions.append(&mut deductions_track);
         score -=score_track;
         
-        Evaluation::new(score.to_string(), deductions)
+        Evaluation::new(score, deductions)
     }
 }

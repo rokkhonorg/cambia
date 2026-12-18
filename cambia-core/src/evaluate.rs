@@ -84,33 +84,34 @@ pub struct EvaluationUnitData {
     pub class: EvaluationUnitClass,
 }
 
-// Output from a single evaluator
+// Output from a single evaluator, scored with that evaluator's own score type
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct EvaluationCombined {
+pub struct EvaluationCombined<S> {
     pub evaluator: EvaluatorType,
-    pub combined_score: String,
-    pub evaluations: Vec<Evaluation>,
+    pub combined_score: S,
+    pub evaluations: Vec<Evaluation<S>>,
 }
 
 #[derive(Serialize, Deserialize, TS)]
 #[ts(export)]
-pub struct Evaluation {
-    pub score: String,
-    pub evaluation_units: Vec<EvaluationUnit>,
+pub struct Evaluation<S> {
+    pub score: S,
+    pub evaluation_units: Vec<EvaluationUnit<S>>,
 }
 
 #[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
 #[ts(export)]
-pub struct EvaluationUnit {
-    pub unit_score: String,
+pub struct EvaluationUnit<S> {
+    pub unit_score: S,
     pub data: EvaluationUnitData,
 }
 
 // All evaluators are required to implement this
 pub trait Evaluator {
-    fn evaluate_combined(&mut self, parsed_logs: &ParsedLogCombined) -> EvaluationCombined;
-    fn evaluate(&mut self, parsed_log: &ParsedLog) -> Evaluation;
+    type Score;
+    fn evaluate_combined(&mut self, parsed_logs: &ParsedLogCombined) -> EvaluationCombined<Self::Score>;
+    fn evaluate(&mut self, parsed_log: &ParsedLog) -> Evaluation<Self::Score>;
 }
 
 impl EvaluationUnitData {
@@ -119,28 +120,20 @@ impl EvaluationUnitData {
     }
 }
 
-impl EvaluationUnit {
-    pub fn new(unit_score: String, data: EvaluationUnitData) -> Self {
+impl<S> EvaluationUnit<S> {
+    pub fn new(unit_score: S, data: EvaluationUnitData) -> Self {
         EvaluationUnit { unit_score, data }
     }
-
-    pub fn new_from_u32(unit_score: u32, data: EvaluationUnitData) -> Self {
-        EvaluationUnit { unit_score: unit_score.to_string(), data }
-    }
 }
 
-impl Evaluation {
-    pub fn new(score: String, evaluation_units: Vec<EvaluationUnit>) -> Self {
+impl<S> Evaluation<S> {
+    pub fn new(score: S, evaluation_units: Vec<EvaluationUnit<S>>) -> Self {
         Evaluation { score, evaluation_units }
     }
-
-    pub fn gazelle_fail(evaluation_units: Vec<EvaluationUnit>) -> Self {
-        Evaluation::new(String::from("-1"), evaluation_units)
-    }
 }
 
-impl EvaluationCombined {
-    pub fn new(evaluator: EvaluatorType, combined_score: String, evaluations: Vec<Evaluation>) -> Self {
+impl<S> EvaluationCombined<S> {
+    pub fn new(evaluator: EvaluatorType, combined_score: S, evaluations: Vec<Evaluation<S>>) -> Self {
         EvaluationCombined { evaluator, combined_score, evaluations }
     }
 }

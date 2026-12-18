@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+use ts_rs::TS;
 use strum_macros::EnumIter;
 use strum::IntoEnumIterator;
 
@@ -28,7 +29,8 @@ pub enum CambiaDeduction {
 }
 
 // TODO: Will possibly require 4 levels to indicate the really bad settings
-#[derive(Serialize, Deserialize, strum_macros::Display)]
+#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
+#[ts(export)]
 pub enum CambiaGrade {
     Good,
     NotIdeal,
@@ -111,7 +113,7 @@ pub struct CambiaEvaluator;
 
 impl CambiaDeduction {
     // TODO: Requires oversight
-    fn deduct(&self, parsed_log: &ParsedLog) -> EvaluationUnit {
+    fn deduct(&self, parsed_log: &ParsedLog) -> EvaluationUnit<Option<CambiaGrade>> {
         let grade: CambiaGrade = match &self {
             // FIXME: Virtual drive detection
             CambiaDeduction::VirtualDrive => CambiaGrade::Good,
@@ -131,7 +133,7 @@ impl CambiaDeduction {
             CambiaDeduction::IncorrectGapHandling => if parsed_log.gap_handling != Gap::Append && parsed_log.gap_handling != Gap::AppendNoHtoa { CambiaGrade::Bad } else { CambiaGrade::Good },
         };
 
-        EvaluationUnit::new(grade.to_string(), self.get_deduction_data())
+        EvaluationUnit::new(Some(grade), self.get_deduction_data())
     }
 }
 
@@ -148,8 +150,11 @@ impl Default for CambiaEvaluator {
 }
 
 impl Evaluator for CambiaEvaluator {
-    fn evaluate_combined(&mut self, parsed_logs: &ParsedLogCombined) -> EvaluationCombined {
-        let mut evaluations: Vec<Evaluation> = Vec::new();
+    // Units are always graded, but there is no overall grade yet
+    type Score = Option<CambiaGrade>;
+
+    fn evaluate_combined(&mut self, parsed_logs: &ParsedLogCombined) -> EvaluationCombined<Self::Score> {
+        let mut evaluations: Vec<Evaluation<Self::Score>> = Vec::new();
 
         for parsed_log in parsed_logs.parsed_logs.iter() {
             evaluations.push(self.evaluate(parsed_log));
@@ -160,17 +165,17 @@ impl Evaluator for CambiaEvaluator {
         TODO: A smart approach would be to pick max from a cluster of same discID
         ^Will NOT work for releases that have different disc content with same discID (i.e. vocals and inst on same release)
          */
-        EvaluationCombined::new(EvaluatorType::Cambia, String::from("N/A"), evaluations)
+        EvaluationCombined::new(EvaluatorType::Cambia, None, evaluations)
     }
 
-    fn evaluate(&mut self, parsed_log: &ParsedLog) -> Evaluation {
-        let mut deductions: Vec<EvaluationUnit> = Vec::new();
+    fn evaluate(&mut self, parsed_log: &ParsedLog) -> Evaluation<Self::Score> {
+        let mut deductions: Vec<EvaluationUnit<Self::Score>> = Vec::new();
 
         for cambia_deduction in CambiaDeduction::iter() {
             deductions.push(cambia_deduction.deduct(parsed_log))
         }
 
         // TODO: For a score to be meaningful, worst offenders need to be distinguishable from the "worse"
-        Evaluation::new(String::from("N/A"), deductions)
+        Evaluation::new(None, deductions)
     }
 }

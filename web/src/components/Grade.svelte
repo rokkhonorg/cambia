@@ -3,7 +3,7 @@
 	import type { EvaluationCombined } from '#lib/types/EvaluationCombined.js';
 
 	interface Props {
-		evaluations: EvaluationCombined[];
+		evaluation: EvaluationCombined<number>;
 	}
 
 	type Status = 'success' | 'warning' | 'error' | 'surface';
@@ -28,16 +28,10 @@
 		surface: 'bg-surface-600'
 	};
 
-	let { evaluations }: Props = $props();
-
-	const opsEvaluations = $derived(evaluations.filter((x) => x.evaluator === 'OPS'));
+	let { evaluation }: Props = $props();
 
 	const grade: { status: Status; statusGrade: string } = $derived.by(() => {
-		if (opsEvaluations.length === 0) {
-			return { status: 'surface', statusGrade: 'N/A' };
-		}
-
-		const score = parseInt(opsEvaluations[0].combined_score);
+		const score = evaluation.combined_score;
 
 		// TODO: Score-based evaluation is dumb; switch to Cambia eval in future
 		switch (true) {
