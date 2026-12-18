@@ -77,13 +77,34 @@ jobs:
       - name: Clippy
         run: cargo clippy --all-targets --features experimental_rippers -- -D warnings
 
+  test:
+    name: Tests
+    needs: web
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+
+      # Same reason as clippy: the cambia crate embeds web/build.
+      - name: Download static site files
+        uses: actions/download-artifact@v8
+        with:
+          name: webui
+          path: web/build
+
+      - uses: dtolnay/rust-toolchain@stable
+
+      - uses: Swatinem/rust-cache@v2
+
+      - name: Test
+        run: cargo test --workspace --features experimental_rippers
+
   binaries:
     name: Binaries
     # Pushes produce artifacts, including the push to the default branch that
     # a merged pull request creates. Pull requests themselves stop at the
     # gates, so the same commit is never built twice.
     if: github.event_name == 'push'
-    needs: [web, rust]
+    needs: [web, rust, test]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
