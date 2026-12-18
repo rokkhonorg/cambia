@@ -1,34 +1,34 @@
-pub use crate::extract::{self, Quartet, Ripper, ReadMode, Gap, Extractor, TrackExtractor};
 use crate::error::CambiaError;
+pub use crate::extract::{self, Extractor, Gap, Quartet, ReadMode, Ripper, TrackExtractor};
+pub use crate::integrity::{Checksum, IntegrityChecker};
 use crate::toc::Toc;
 use crate::track::TrackEntry;
 pub use crate::translate::Translator;
-pub use crate::integrity::{Checksum, IntegrityChecker};
 use crate::translate::TranslatorCombined;
 
-#[cfg(feature = "eac")]
-pub mod eac_parser;
-#[cfg(feature = "xld")]
-pub mod xld_parser;
-#[cfg(feature = "whipper")]
-pub mod whipper_parser;
 #[cfg(feature = "cueripper")]
 pub mod cueripper_parser;
 #[cfg(feature = "cyanrip")]
 pub mod cyanrip_parser;
-#[cfg(feature = "morituri")]
-pub mod morituri_parser;
 #[cfg(feature = "dbpa")]
 pub mod dbpa_parser;
-#[cfg(feature = "rip")]
-pub mod rip_parser;
+#[cfg(feature = "eac")]
+pub mod eac_parser;
 #[cfg(feature = "ezcd")]
 pub mod ezcd_parser;
 #[cfg(feature = "freac")]
 pub mod freac_parser;
+#[cfg(feature = "morituri")]
+pub mod morituri_parser;
+#[cfg(feature = "rip")]
+pub mod rip_parser;
+#[cfg(feature = "whipper")]
+pub mod whipper_parser;
+#[cfg(feature = "xld")]
+pub mod xld_parser;
 
 use regex::Regex;
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use self::extract::{MediaType, ReleaseInfo};
@@ -128,12 +128,27 @@ pub trait ParserTrack: TrackExtractor {
 }
 
 pub fn split_tracks<'a>(log: &'a str, regex: &Regex) -> Vec<(u8, &'a str)> {
-    let starts: Vec<(usize, u8)> = regex.captures_iter(log)
-        .map(|captures| (captures.get(0).unwrap().start(), captures.get(1).unwrap().as_str().parse::<u8>().unwrap_or_default()))
+    let starts: Vec<(usize, u8)> = regex
+        .captures_iter(log)
+        .map(|captures| {
+            (
+                captures.get(0).unwrap().start(),
+                captures
+                    .get(1)
+                    .unwrap()
+                    .as_str()
+                    .parse::<u8>()
+                    .unwrap_or_default(),
+            )
+        })
         .collect();
 
-    starts.iter().enumerate().map(|(idx, &(start, num))| {
-        let end = starts.get(idx + 1).map_or(log.len(), |&(next, _)| next);
-        (num, &log[start..end])
-    }).collect()
+    starts
+        .iter()
+        .enumerate()
+        .map(|(idx, &(start, num))| {
+            let end = starts.get(idx + 1).map_or(log.len(), |&(next, _)| next);
+            (num, &log[start..end])
+        })
+        .collect()
 }
