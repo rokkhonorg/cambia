@@ -2,10 +2,18 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{error::CambiaError, extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipUnit, TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{
+    error::CambiaError,
+    extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor},
+    integrity::IntegrityChecker,
+    toc::{Toc, TocEntry, TocRaw},
+    track::{AccurateRipUnit, TestAndCopy, TrackEntry},
+    translate::{Translator, TranslatorCombined},
+    util::Time,
+};
 use simple_text_decode::DecodedText;
 
-use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
+use super::{split_tracks, ParsedLog, ParsedLogCombined, Parser, ParserCombined, ParserTrack};
 
 lazy_static! {
     static ref RIPPER_VERSION: Regex = Regex::new(r"Logfile created by: morituri (\S+)").unwrap();
@@ -43,19 +51,14 @@ struct MorituriParserTrack {
 
 impl MorituriParser {
     pub fn new(encoded_log: DecodedText) -> MorituriParser {
-        MorituriParser {
-            encoded_log,
-        }
+        MorituriParser { encoded_log }
     }
 }
 
 impl MorituriParserSingle {
     pub fn new(log: String) -> MorituriParserSingle {
         let (language, _) = MorituriParserSingle::translate(log.clone());
-        MorituriParserSingle {
-            log,
-            language,
-        }
+        MorituriParserSingle { log, language }
     }
 
     fn tracks(&self) -> Vec<MorituriParserTrack> {
@@ -68,11 +71,12 @@ impl MorituriParserSingle {
 
 impl ParserCombined for MorituriParser {
     fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
-        let parsed_logs: Vec<ParsedLog> = vec![MorituriParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
+        let parsed_logs: Vec<ParsedLog> =
+            vec![MorituriParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
         Ok(ParsedLogCombined {
             parsed_logs,
-            encoding: self.encoded_log.orig_encoding.to_string()
+            encoding: self.encoded_log.orig_encoding.to_string(),
         })
     }
 }
@@ -105,7 +109,10 @@ impl Extractor for MorituriParserSingle {
     fn extract_release_info(&self) -> ReleaseInfo {
         let captures = RELEASE_INFO.captures(&self.log);
         match captures {
-            Some(captures) => ReleaseInfo::new(captures["artist"].trim().to_owned(), captures["title"].trim().to_owned()),
+            Some(captures) => ReleaseInfo::new(
+                captures["artist"].trim().to_owned(),
+                captures["title"].trim().to_owned(),
+            ),
             None => ReleaseInfo::default(),
         }
     }
@@ -158,9 +165,15 @@ impl Extractor for MorituriParserSingle {
         let captures_all = TOC.captures_iter(&self.log);
 
         for captures in captures_all {
-            let Ok(track) = captures["track"].parse::<u32>() else { continue };
-            let Ok(start) = captures["start"].parse::<u32>() else { continue };
-            let Ok(length) = captures["length"].parse::<u32>() else { continue };
+            let Ok(track) = captures["track"].parse::<u32>() else {
+                continue;
+            };
+            let Ok(start) = captures["start"].parse::<u32>() else {
+                continue;
+            };
+            let Ok(length) = captures["length"].parse::<u32>() else {
+                continue;
+            };
 
             entries.push(TocEntry::new(
                 track,
@@ -175,7 +188,10 @@ impl Extractor for MorituriParserSingle {
     }
 
     fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
-        self.tracks().iter().map(|track| track.parse_track()).collect()
+        self.tracks()
+            .iter()
+            .map(|track| track.parse_track())
+            .collect()
     }
 }
 
@@ -201,9 +217,11 @@ impl MorituriParserTrack {
 
     fn optional_match<T>(&self, regex: &Regex) -> Option<T>
     where
-        T: FromStr, {
+        T: FromStr,
+    {
         regex.captures(&self.raw).and_then(|val| {
-            val.name("value").and_then(|v| v.as_str().trim().parse::<T>().ok())
+            val.name("value")
+                .and_then(|v| v.as_str().trim().parse::<T>().ok())
         })
     }
 }
@@ -221,16 +239,24 @@ impl TrackExtractor for MorituriParserTrack {
 
     fn extract_filenames(&self) -> Vec<String> {
         let filename = self.string_match(&FILENAME);
-        if filename.is_empty() { Vec::new() } else { vec![filename] }
+        if filename.is_empty() {
+            Vec::new()
+        } else {
+            vec![filename]
+        }
     }
 
     fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
-        Ok(self.optional_match::<f64>(&PEAK_LEVEL).map(|val| val / 100.0))
+        Ok(self
+            .optional_match::<f64>(&PEAK_LEVEL)
+            .map(|val| val / 100.0))
     }
 
     fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
         let captures = PREGAP.captures(&self.raw);
-        captures.map(|captures| Time::from_mm_ss_cs(captures.name("time").unwrap().as_str())).transpose()
+        captures
+            .map(|captures| Time::from_mm_ss_cs(captures.name("time").unwrap().as_str()))
+            .transpose()
     }
 
     fn extract_extraction_speed(&self) -> Option<f64> {
@@ -249,9 +275,18 @@ impl TrackExtractor for MorituriParserTrack {
 
         if let Some(ar_f_raw) = AR_FOUND.captures(&self.raw) {
             let matching = ar_f_raw["cm"].parse::<u32>().unwrap_or_default();
-            ars.push(AccurateRipUnit::new_eac(1, ar_f_raw["sign"].to_owned(), matching));
+            ars.push(AccurateRipUnit::new_eac(
+                1,
+                ar_f_raw["sign"].to_owned(),
+                matching,
+            ));
         } else if let Some(ar_m_raw) = AR_MISMATCH.captures(&self.raw) {
-            ars.push(AccurateRipUnit::new_eac_mismatch(1, ar_m_raw["sign"].to_owned(), ar_m_raw["off_sign"].to_owned(), 0));
+            ars.push(AccurateRipUnit::new_eac_mismatch(
+                1,
+                ar_m_raw["sign"].to_owned(),
+                ar_m_raw["off_sign"].to_owned(),
+                0,
+            ));
         } else if AR_NO_DB.is_match(&self.raw) {
             ars.push(AccurateRipUnit::new_eac_notfound());
         }

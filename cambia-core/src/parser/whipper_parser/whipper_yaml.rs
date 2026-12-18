@@ -1,5 +1,5 @@
 use indexmap::IndexMap;
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 
 use crate::extract::ReleaseInfo;
 
@@ -20,7 +20,10 @@ impl From<ReleaseInfoYaml> for ReleaseInfo {
 
 impl From<ReleaseInfo> for ReleaseInfoYaml {
     fn from(value: ReleaseInfo) -> Self {
-        Self { artist: value.artist, title: value.title }
+        Self {
+            artist: value.artist,
+            title: value.title,
+        }
     }
 }
 
@@ -63,9 +66,17 @@ pub struct WhipperCDMetadata {
     pub cddb_id: String,
     #[serde(default, rename = "MusicBrainz Disc ID")]
     pub mbz_id: String,
-    #[serde(default, alias = "MusicBrainz lookup URL", alias = "MusicBrainz lookup url")]
+    #[serde(
+        default,
+        alias = "MusicBrainz lookup URL",
+        alias = "MusicBrainz lookup url"
+    )]
     pub mbz_lookup_url: String,
-    #[serde(default, alias = "MusicBrainz Release URL", alias = "MusicBrainz Release url")]
+    #[serde(
+        default,
+        alias = "MusicBrainz Release URL",
+        alias = "MusicBrainz Release url"
+    )]
     pub mbz_release_url: String,
 }
 
@@ -145,7 +156,7 @@ impl Default for WhipperLogYaml {
             },
             toc: IndexMap::new(),
             tracks: IndexMap::new(),
-            checksum: String::from("Unknown")
+            checksum: String::from("Unknown"),
         }
     }
 }

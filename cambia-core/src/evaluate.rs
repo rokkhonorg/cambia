@@ -1,14 +1,16 @@
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
+#[cfg(feature = "ts")]
 use ts_rs::TS;
 
-use crate::parser::{ParsedLogCombined, ParsedLog};
+use crate::parser::{ParsedLog, ParsedLogCombined};
 #[cfg(feature = "gazelle_ev")]
 pub mod gazelle_evaluate;
 // #[cfg(feature = "cambia_ev")]
 // pub mod cambia_evaluate;
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum EvaluatorType {
     Cambia,
     RED,
@@ -16,15 +18,17 @@ pub enum EvaluatorType {
 }
 
 // Ease of grouping on downstream
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum EvaluationUnitScope {
     Release,
     Track(Option<u8>),
 }
 
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum EvaluationUnitClass {
     Critical,
     Bad,
@@ -34,8 +38,9 @@ pub enum EvaluationUnitClass {
 }
 
 // This will be used to indicate which field in the log is relevant to a EvaluationUnit
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum EvaluationUnitField {
     Encoding,
     RipperVersion,
@@ -75,8 +80,9 @@ pub enum EvaluationUnitField {
 }
 
 // This holds the reasoning for the smallest unit of evaluation
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct EvaluationUnitData {
     pub scope: EvaluationUnitScope,
     pub field: EvaluationUnitField,
@@ -85,23 +91,26 @@ pub struct EvaluationUnitData {
 }
 
 // Output from a single evaluator
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct EvaluationCombined {
     pub evaluator: EvaluatorType,
     pub combined_score: String,
     pub evaluations: Vec<Evaluation>,
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct Evaluation {
     pub score: String,
     pub evaluation_units: Vec<EvaluationUnit>,
 }
 
-#[derive(Serialize, Deserialize, TS, Hash, PartialEq, Eq, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Hash, PartialEq, Eq, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct EvaluationUnit {
     pub unit_score: String,
     pub data: EvaluationUnitData,
@@ -114,8 +123,18 @@ pub trait Evaluator {
 }
 
 impl EvaluationUnitData {
-    pub fn new(scope: EvaluationUnitScope, field: EvaluationUnitField, message: &str, class: EvaluationUnitClass) -> Self {
-        EvaluationUnitData { scope, field, message: message.to_string(), class }
+    pub fn new(
+        scope: EvaluationUnitScope,
+        field: EvaluationUnitField,
+        message: &str,
+        class: EvaluationUnitClass,
+    ) -> Self {
+        EvaluationUnitData {
+            scope,
+            field,
+            message: message.to_string(),
+            class,
+        }
     }
 }
 
@@ -125,13 +144,19 @@ impl EvaluationUnit {
     }
 
     pub fn new_from_u32(unit_score: u32, data: EvaluationUnitData) -> Self {
-        EvaluationUnit { unit_score: unit_score.to_string(), data }
+        EvaluationUnit {
+            unit_score: unit_score.to_string(),
+            data,
+        }
     }
 }
 
 impl Evaluation {
     pub fn new(score: String, evaluation_units: Vec<EvaluationUnit>) -> Self {
-        Evaluation { score, evaluation_units }
+        Evaluation {
+            score,
+            evaluation_units,
+        }
     }
 
     pub fn gazelle_fail(evaluation_units: Vec<EvaluationUnit>) -> Self {
@@ -140,7 +165,15 @@ impl Evaluation {
 }
 
 impl EvaluationCombined {
-    pub fn new(evaluator: EvaluatorType, combined_score: String, evaluations: Vec<Evaluation>) -> Self {
-        EvaluationCombined { evaluator, combined_score, evaluations }
+    pub fn new(
+        evaluator: EvaluatorType,
+        combined_score: String,
+        evaluations: Vec<Evaluation>,
+    ) -> Self {
+        EvaluationCombined {
+            evaluator,
+            combined_score,
+            evaluations,
+        }
     }
 }

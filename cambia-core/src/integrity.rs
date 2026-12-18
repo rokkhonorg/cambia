@@ -1,16 +1,19 @@
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "ts")]
 use ts_rs::TS;
 
-#[derive(Serialize, Deserialize, PartialEq, Eq, Clone, Copy, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, PartialEq, Eq, Clone, Copy)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum Integrity {
     Match,
     Mismatch,
     Unknown,
 }
 
-#[derive(Serialize, Deserialize, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct Checksum {
     pub log: String,
     pub calculated: String,

@@ -1,4 +1,5 @@
 use serde::{Deserialize, Serialize};
+#[cfg(feature = "ts")]
 use ts_rs::TS;
 
 use crate::{
@@ -8,8 +9,9 @@ use crate::{
     util::Time,
 };
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum Ripper {
     #[serde(rename = "Exact Audio Copy")]
     EAC,
@@ -33,8 +35,9 @@ pub enum Ripper {
     Other,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum MediaType {
     Pressed,
     #[serde(rename = "CD-R")]
@@ -43,8 +46,9 @@ pub enum MediaType {
     Unknown,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum Quartet {
     True,
     False,
@@ -52,8 +56,9 @@ pub enum Quartet {
     Unsupported,
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum ReadMode {
     Secure,
     Paranoid,
@@ -62,8 +67,9 @@ pub enum ReadMode {
     Unknown,
 }
 
-#[derive(Serialize, Deserialize, PartialEq, Eq, TS, Debug, Clone)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, PartialEq, Eq, Debug, Clone)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub struct ReleaseInfo {
     pub artist: String,
     pub title: String,
@@ -92,8 +98,9 @@ impl Default for ReleaseInfo {
     }
 }
 
-#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq, TS)]
-#[ts(export)]
+#[derive(Serialize, Deserialize, Clone, Copy, PartialEq, Eq)]
+#[cfg_attr(feature = "ts", derive(TS))]
+#[cfg_attr(feature = "ts", ts(export))]
 pub enum Gap {
     Append,
     #[serde(rename = "Append (except HTOA)")]

@@ -1,19 +1,32 @@
-mod translation_table;
 mod rijndael;
+mod translation_table;
 
 use std::str::FromStr;
 
 use aho_corasick::AhoCorasickBuilder;
 use phf::OrderedMap;
-use regex::{Regex, RegexBuilder};
 use rayon::prelude::*;
+use regex::{Regex, RegexBuilder};
 
-use crate::{error::CambiaError, extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange, AccurateRipUnit}, translate::{Translator, TranslatorCombined}, util::{parse_value, Time}};
+use crate::{
+    error::CambiaError,
+    extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor},
+    integrity::IntegrityChecker,
+    toc::{Toc, TocEntry, TocRaw},
+    track::{
+        AccurateRipUnit, TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange,
+    },
+    translate::{Translator, TranslatorCombined},
+    util::{parse_value, Time},
+};
 use simple_text_decode::DecodedText;
 
-use self::{translation_table::{LANGS, L_DUMMY_MAP, L_47AB3DF2_MAP}, rijndael::Rijndael};
+use self::{
+    rijndael::Rijndael,
+    translation_table::{LANGS, L_47AB3DF2_MAP, L_DUMMY_MAP},
+};
 
-use super::{Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
+use super::{ParsedLog, ParsedLogCombined, Parser, ParserCombined, ParserTrack};
 
 static SPLIT_SEP: &str = "\r\n------------------------------------------------------------\r\n";
 
@@ -46,7 +59,7 @@ lazy_static! {
     static ref TEST_AND_COPY: Regex = Regex::new(r"Test CRC ([0-9A-F]{8})").unwrap();
     static ref NORMALIZE: Regex = Regex::new(r"Normalize to( +): ([0-9% ]+)").unwrap();
     static ref ID3_ENABLED: Regex = Regex::new(r"Add ID3 tag( *): (?P<boolean>Yes|No)").unwrap();
-    
+
     static ref CHECKSUM: Regex = Regex::new(r"==== (.+)? ([0-9A-Z]{64}) ====").unwrap();
     static ref TOC: Regex = Regex::new(r"\s+(?P<track>\d+)\s+\|\s+(?P<start>[0-9:\.]+)\s+\|\s+(?P<length>[0-9:\.]+)\s+\|\s+(?P<start_sector>\d+)\s+\|\s+(?P<end_sector>\d+)").unwrap();
 
@@ -81,14 +94,12 @@ pub struct EacParserSingle {
 
 impl EacParser {
     pub fn new(encoded_log: DecodedText) -> EacParser {
-        EacParser {
-            encoded_log,
-        }
+        EacParser { encoded_log }
     }
 
     pub fn split_combined(&self) -> Vec<&str> {
         /* TODO: When the log anomaly pipeline is implemented
-           Make sure that combined logs that don't use this sep are detected and handled */
+        Make sure that combined logs that don't use this sep are detected and handled */
         // TODO: Might need to use str::split_inclusive in the future
         self.encoded_log.text.split(SPLIT_SEP).collect::<Vec<_>>()
     }
@@ -120,7 +131,7 @@ impl EacParserSingle {
                     "No" => Quartet::False,
                     _ => Quartet::Unknown,
                 }
-            },
+            }
             None => Quartet::Unknown,
         }
     }
@@ -134,7 +145,7 @@ impl EacParserSingle {
                     Some(_) => Quartet::False,
                     None => Quartet::True,
                 }
-            },
+            }
             None => Quartet::Unknown,
         }
     }
@@ -144,13 +155,14 @@ impl ParserCombined for EacParser {
     fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
         let split_logs = self.split_combined();
 
-        let parsed_logs: Vec<ParsedLog> = split_logs.par_iter().map(
-            |split_log| EacParserSingle::new(split_log.trim().to_string()).parse()
-        ).collect::<Result<_, _>>()?;
-        
+        let parsed_logs: Vec<ParsedLog> = split_logs
+            .par_iter()
+            .map(|split_log| EacParserSingle::new(split_log.trim().to_string()).parse())
+            .collect::<Result<_, _>>()?;
+
         Ok(ParsedLogCombined {
             parsed_logs,
-            encoding: self.encoded_log.orig_encoding.to_string()
+            encoding: self.encoded_log.orig_encoding.to_string(),
         })
     }
 }
@@ -159,10 +171,11 @@ impl TranslatorCombined for EacParser {
     fn translate_combined(&self) -> String {
         let split_logs = self.split_combined();
 
-        let translated_logs: Vec<String> = split_logs.par_iter().map(
-            |split_log| EacParserSingle::translate(split_log.trim().to_owned()).1
-        ).collect();
-        
+        let translated_logs: Vec<String> = split_logs
+            .par_iter()
+            .map(|split_log| EacParserSingle::translate(split_log.trim().to_owned()).1)
+            .collect();
+
         translated_logs.join(SPLIT_SEP)
     }
 }
@@ -177,7 +190,12 @@ impl Extractor for EacParserSingle {
     fn extract_ripper_version(&self) -> String {
         let captures = RIPPER_VERSION.captures(&self.translated_log);
         match captures {
-            Some(captures) => captures.get(1).unwrap().as_str().trim_start_matches('V').to_string(),
+            Some(captures) => captures
+                .get(1)
+                .unwrap()
+                .as_str()
+                .trim_start_matches('V')
+                .to_string(),
             None => String::from("Unknown"),
         }
     }
@@ -191,32 +209,36 @@ impl Extractor for EacParserSingle {
                     Some(s) => ReleaseInfo::new(s.0.trim().to_owned(), s.1.trim().to_owned()),
                     None => ReleaseInfo::default(),
                 }
-            },
+            }
             None => ReleaseInfo::default(),
         }
     }
 
     fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
         let captures = READ_OFFSET_CORRECTION.captures(&self.translated_log);
-        captures.map(|captures| parse_value(&captures[2])).transpose()
+        captures
+            .map(|captures| parse_value(&captures[2]))
+            .transpose()
     }
 
     fn extract_combined_rw_offset(&self) -> Result<Option<i32>, CambiaError> {
         let captures = COMBINED_OFFSET_CORRECTION.captures(&self.translated_log);
-        captures.map(|captures| parse_value(&captures[2])).transpose()
+        captures
+            .map(|captures| parse_value(&captures[2]))
+            .transpose()
     }
 
     fn extract_language(&self) -> String {
         self.language.clone()
     }
-    
+
     fn extract_drive(&self) -> String {
         let captures = USED_DRIVE.captures(&self.translated_log);
         match captures {
             Some(captures) => {
                 let untrimmed = captures.name("drive").unwrap().as_str().trim().to_string();
                 DRIVE_TRIM.replace_all(&untrimmed, "").to_string()
-            },
+            }
             None => String::default(),
         }
     }
@@ -224,21 +246,21 @@ impl Extractor for EacParserSingle {
     fn extract_accurate_stream(&self) -> Quartet {
         match self.boolean_matcher(&ACCURATE_STREAM) {
             Quartet::Unknown => self.boolean_matcher_legacy(&ACCURATE_STREAM_LEGACY),
-            other => other
+            other => other,
         }
     }
 
     fn extract_defeat_audio_cache(&self) -> Quartet {
         match self.boolean_matcher(&DEFEAT_AUDIO_CACHE) {
             Quartet::Unknown => self.boolean_matcher_legacy(&DEFEAT_AUDIO_CACHE_LEGACY),
-            other => other
+            other => other,
         }
     }
 
     fn extract_use_c2(&self) -> Quartet {
         match self.boolean_matcher(&USE_C2) {
             Quartet::Unknown => self.boolean_matcher_legacy(&USE_C2_LEGACY),
-            other => other
+            other => other,
         }
     }
 
@@ -291,7 +313,7 @@ impl Extractor for EacParserSingle {
                     "Burst" => ReadMode::Burst,
                     _ => ReadMode::Unknown,
                 }
-            },
+            }
             None => ReadMode::Unknown,
         }
     }
@@ -300,15 +322,24 @@ impl Extractor for EacParserSingle {
         let captures = GAP_HANDLING.captures(&self.translated_log);
         match captures {
             Some(captures) => {
-                let value = captures.get(2).unwrap().as_str().trim().to_ascii_lowercase();
+                let value = captures
+                    .get(2)
+                    .unwrap()
+                    .as_str()
+                    .trim()
+                    .to_ascii_lowercase();
                 match value {
-                    unknown if unknown.contains("not detected, thus appended to previous track") => Gap::AppendUndetected,
+                    unknown
+                        if unknown.contains("not detected, thus appended to previous track") =>
+                    {
+                        Gap::AppendUndetected
+                    }
                     prepend if prepend.contains("appended to next track") => Gap::Prepend,
                     discard if discard.contains("left out") => Gap::Discard,
                     append if append.contains("appended to previous track") => Gap::Append,
                     _ => Gap::Unknown,
                 }
-            },
+            }
             None => Gap::Unknown,
         }
     }
@@ -316,23 +347,34 @@ impl Extractor for EacParserSingle {
     fn extract_audio_encoder(&self) -> Vec<String> {
         let captures = USED_OUTPUT_FMT.captures(&self.translated_log);
         if let Some(m) = captures {
-            return vec![m.name("fmt").unwrap().as_str().trim().to_ascii_lowercase().to_owned()];
+            return vec![m
+                .name("fmt")
+                .unwrap()
+                .as_str()
+                .trim()
+                .to_ascii_lowercase()
+                .to_owned()];
         }
 
         let captures_fallback = CLI_ENCODER.captures(&self.translated_log);
         match captures_fallback {
             Some(captures) => {
-                let value = captures.get(2).unwrap().as_str().trim().to_ascii_lowercase();
+                let value = captures
+                    .get(2)
+                    .unwrap()
+                    .as_str()
+                    .trim()
+                    .to_ascii_lowercase();
                 let executable_path = std::path::Path::new(value.as_str());
                 let executable_name = executable_path
-                                                .file_stem()
-                                                .unwrap_or(executable_path.as_os_str())
-                                                .to_str()
-                                                .unwrap()
-                                                .trim_end_matches(".exe")
-                                                .to_owned();
+                    .file_stem()
+                    .unwrap_or(executable_path.as_os_str())
+                    .to_str()
+                    .unwrap()
+                    .trim_end_matches(".exe")
+                    .to_owned();
                 vec![executable_name]
-            },
+            }
             None => Vec::new(),
         }
     }
@@ -341,7 +383,7 @@ impl Extractor for EacParserSingle {
         let mut entries: Vec<TocEntry> = Vec::new();
         let captures_all = TOC.captures_iter(&self.translated_log);
 
-        for captures in captures_all  {
+        for captures in captures_all {
             entries.push(TocEntry::new(
                 parse_value(&captures["track"])?,
                 Time::from_mm_ss(&captures["start"])?,
@@ -363,12 +405,20 @@ impl Extractor for EacParserSingle {
         let captures_all_range = RANGE_TRACKS.captures_iter(&self.translated_log);
 
         for captures in captures_all_split {
-            let track_parser = EacParserTrack::new(false, null_flag, captures.get(0).unwrap().as_str().to_string());
+            let track_parser = EacParserTrack::new(
+                false,
+                null_flag,
+                captures.get(0).unwrap().as_str().to_string(),
+            );
             tracks.push(track_parser.parse_track()?)
         }
 
         for captures in captures_all_range {
-            let track_parser = EacParserTrack::new(true, null_flag, captures.get(0).unwrap().as_str().to_string());
+            let track_parser = EacParserTrack::new(
+                true,
+                null_flag,
+                captures.get(0).unwrap().as_str().to_string(),
+            );
             tracks.push(track_parser.parse_track()?)
         }
 
@@ -383,27 +433,28 @@ impl Translator for EacParserSingle {
         let mut best_lang = &EacLanguage::default();
         let mut best_translated_log = String::new();
         let mut max_replacements = 0;
-        
-        let matching_langs: Vec<&&EacLanguage> = LANGS.iter()
+
+        let matching_langs: Vec<&&EacLanguage> = LANGS
+            .iter()
             .filter(|cur_lang| log.contains(cur_lang.localised_key.trim()))
             .collect();
-        
+
         for &log_lang in matching_langs.iter() {
             if log_lang.lang_id == "47AB3DF2" {
                 // English doesn't need translation
                 return (log_lang.lang_native.to_owned(), log);
             }
-            
+
             tracing::debug!("Translating EAC log from {}", log_lang.lang_id);
             let patterns = log_lang.table.keys();
             let ac = AhoCorasickBuilder::new()
                 .match_kind(aho_corasick::MatchKind::LeftmostLongest)
                 .build(patterns)
                 .unwrap();
-            
+
             let mut translated_log = String::new();
             let mut replacements = 0;
-            
+
             ac.replace_all_with(&log, &mut translated_log, |_, k, v| {
                 // Case-insensitive on k > 16 but not sure if it's really needed
                 let string_id = log_lang.table.get(k).unwrap();
@@ -413,18 +464,18 @@ impl Translator for EacParserSingle {
                 }
                 true
             });
-            
+
             if replacements > max_replacements {
                 max_replacements = replacements;
                 best_lang = log_lang;
                 best_translated_log = translated_log;
             }
         }
-        
+
         if matching_langs.is_empty() || max_replacements == 0 {
             return (EacLanguage::default().lang_native.to_owned(), log);
         }
-        
+
         (best_lang.lang_native.to_owned(), best_translated_log)
     }
 }
@@ -441,19 +492,21 @@ impl IntegrityChecker for EacParserSingle {
     fn calculate_checksum(&self) -> String {
         let checksum_stripped = CHECKSUM.replace_all(&self.log, "");
         let utf16data: Vec<u16> = checksum_stripped
-                                        .replace(['\r', '\n'], "")
-                                        .encode_utf16()
-                                        .collect();
+            .replace(['\r', '\n'], "")
+            .encode_utf16()
+            .collect();
         let mut utf16bytes = unsafe { utf16data.align_to::<u8>().1.to_vec() };
         utf16bytes.resize(utf16bytes.len().div_ceil(32) * 32, 0);
-        
+
         let rijndael = Rijndael::new(
             256,
-            &hex::decode("9378716cf13e4265ae55338e940b376184da389e50647726b35f6f341ee3efd9").unwrap()
-        ).unwrap();
-        
+            &hex::decode("9378716cf13e4265ae55338e940b376184da389e50647726b35f6f341ee3efd9")
+                .unwrap(),
+        )
+        .unwrap();
+
         let mut checksum_calc = vec![0; 32];
-        
+
         for i in (0..utf16bytes.len()).step_by(32) {
             for j in 0..32 {
                 checksum_calc[j] ^= utf16bytes[i + j];
@@ -466,7 +519,11 @@ impl IntegrityChecker for EacParserSingle {
 
 impl EacParserTrack {
     fn new(is_range: bool, use_null_samples: Quartet, raw: String) -> Self {
-        EacParserTrack { is_range, use_null_samples, raw }
+        EacParserTrack {
+            is_range,
+            use_null_samples,
+            raw,
+        }
     }
 
     fn string_match(&self, regex: &Regex) -> String {
@@ -478,24 +535,37 @@ impl EacParserTrack {
 
     fn string_match_trim_crlf(&self, regex: &Regex) -> String {
         match regex.captures(&self.raw) {
-            Some(val) => val.name("value").unwrap().as_str().trim_matches(|c| c == '\n' || c == '\r').to_string(),
+            Some(val) => val
+                .name("value")
+                .unwrap()
+                .as_str()
+                .trim_matches(|c| c == '\n' || c == '\r')
+                .to_string(),
             None => String::default(),
         }
     }
 
-    fn optional_match<T>(&self, regex: &Regex) -> Option<T> 
+    fn optional_match<T>(&self, regex: &Regex) -> Option<T>
     where
         T: FromStr,
-        <T as FromStr>::Err: std::fmt::Debug, {
+        <T as FromStr>::Err: std::fmt::Debug,
+    {
         regex.captures(&self.raw).and_then(|val| {
-            val.name("value").and_then(|v| v.as_str().trim().parse::<T>().ok())
+            val.name("value")
+                .and_then(|v| v.as_str().trim().parse::<T>().ok())
         })
     }
 }
 
 impl TrackExtractor for EacParserTrack {
     fn extract_num(&self) -> u8 {
-        if self.is_range { 0 } else { self.string_match(&TRACK_NUMBER).parse::<u8>().unwrap_or_default() }
+        if self.is_range {
+            0
+        } else {
+            self.string_match(&TRACK_NUMBER)
+                .parse::<u8>()
+                .unwrap_or_default()
+        }
     }
 
     fn extract_is_range(&self) -> bool {
@@ -509,16 +579,24 @@ impl TrackExtractor for EacParserTrack {
 
     fn extract_filenames(&self) -> Vec<String> {
         let filename = self.string_match_trim_crlf(&FILENAME);
-        if filename.is_empty() { Vec::new() } else { vec![filename] }
+        if filename.is_empty() {
+            Vec::new()
+        } else {
+            vec![filename]
+        }
     }
 
     fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
-        Ok(self.optional_match::<f64>(&PEAK_LEVEL).map(|val| val / 100.0))
+        Ok(self
+            .optional_match::<f64>(&PEAK_LEVEL)
+            .map(|val| val / 100.0))
     }
 
     fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
         let captures = PREGAP.captures(&self.raw);
-        captures.map(|captures| Time::from_h_mm_ss(captures.name("time").unwrap().as_str())).transpose()
+        captures
+            .map(|captures| Time::from_h_mm_ss(captures.name("time").unwrap().as_str()))
+            .transpose()
     }
 
     fn extract_extraction_speed(&self) -> Option<f64> {
@@ -532,7 +610,7 @@ impl TrackExtractor for EacParserTrack {
         match self.use_null_samples {
             Quartet::True => TestAndCopy::new_no_skipzero(test_crc, copy_crc),
             Quartet::False => TestAndCopy::new_skipzero(test_crc, copy_crc),
-            _ => TestAndCopy::new_integrity_no_data(test_crc, copy_crc)
+            _ => TestAndCopy::new_integrity_no_data(test_crc, copy_crc),
         }
     }
 
@@ -547,7 +625,8 @@ impl TrackExtractor for EacParserTrack {
             let error_range: TrackErrorRange;
 
             if let Some(end) = captures.name("end") {
-                error_range = TrackErrorRange::new_from_end(start, Time::from_h_mm_ss(end.as_str())?);
+                error_range =
+                    TrackErrorRange::new_from_end(start, Time::from_h_mm_ss(end.as_str())?);
             } else {
                 error_range = TrackErrorRange::new(start, Time::from_ss("0")?)
             }
@@ -561,7 +640,7 @@ impl TrackExtractor for EacParserTrack {
 
         Ok(TrackError::new_eac(
             TrackErrorData::new(read_errors.len() as u32, read_errors),
-            TrackErrorData::new(jitter_errors.len() as u32, jitter_errors)
+            TrackErrorData::new(jitter_errors.len() as u32, jitter_errors),
         ))
     }
 
@@ -584,13 +663,18 @@ impl TrackExtractor for EacParserTrack {
             let sign = ar_m_raw.name("sign").unwrap().as_str().to_owned();
             let offset_sign = ar_m_raw.name("off_sign").unwrap().as_str().to_owned();
             let matching = parse_value(&ar_m_raw["cm"])?;
-            ars.push(AccurateRipUnit::new_eac_mismatch(version, sign, offset_sign, matching));
+            ars.push(AccurateRipUnit::new_eac_mismatch(
+                version,
+                sign,
+                offset_sign,
+                matching,
+            ));
         }
 
         if ars.is_empty() {
             ars.push(AccurateRipUnit::new_disabled());
         }
-        
+
         Ok(ars)
     }
 }
@@ -606,7 +690,13 @@ pub struct EacLanguage {
 }
 
 impl EacLanguage {
-    const fn new(localised_key: &'static str, lang_id: &'static str, lang_native: &'static str, lang_roman: &'static str, table: &'static OrderedMap<&'static str, &'static str>) -> EacLanguage {
+    const fn new(
+        localised_key: &'static str,
+        lang_id: &'static str,
+        lang_native: &'static str,
+        lang_roman: &'static str,
+        table: &'static OrderedMap<&'static str, &'static str>,
+    ) -> EacLanguage {
         EacLanguage {
             localised_key,
             lang_id,
@@ -619,6 +709,12 @@ impl EacLanguage {
 
 impl Default for EacLanguage {
     fn default() -> Self {
-        Self { localised_key: Default::default(), lang_id: Default::default(), lang_native: Default::default(), lang_roman: Default::default(), table: &L_DUMMY_MAP }
+        Self {
+            localised_key: Default::default(),
+            lang_id: Default::default(),
+            lang_native: Default::default(),
+            lang_roman: Default::default(),
+            table: &L_DUMMY_MAP,
+        }
     }
 }

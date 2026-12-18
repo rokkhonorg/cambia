@@ -1,5 +1,5 @@
-use base64::Engine;
 use base64::engine::general_purpose::STANDARD;
+use base64::Engine;
 use sha2::{Digest, Sha512};
 
 pub const MARKER: &str = "Log FUN512: ";
@@ -88,17 +88,21 @@ mod tests {
     #[test]
     fn accepts_a_log_from_either_output_index() {
         for want in [BODY_FUN512_0, BODY_FUN512_1] {
-            let log = format!("{BODY}{MARKER}{want}
-");
+            let log = format!(
+                "{BODY}{MARKER}{want}
+"
+            );
             assert_eq!(calculate(&log), want);
         }
     }
 
     #[test]
     fn tampered_body_does_not_match() {
-        let log = format!("not the body
+        let log = format!(
+            "not the body
 {MARKER}{BODY_FUN512_0}
-");
+"
+        );
         assert_ne!(calculate(&log), BODY_FUN512_0);
     }
 

@@ -1,5 +1,5 @@
-use std::fmt;
 use encoding_rs::Encoding;
+use std::fmt;
 use unicode_bom::Bom;
 use widestring::Utf32String;
 
@@ -15,7 +15,6 @@ pub struct DecodingError;
 
 impl DecodedText {
     pub fn new(raw: &[u8]) -> Result<DecodedText, DecodingError> {
-        
         let bom: Bom = Bom::from(raw);
         let mut encoding: Option<&Encoding> = None;
 
@@ -31,11 +30,12 @@ impl DecodedText {
                     text: decoded.0.into_owned(),
                     orig_encoding: encoding.unwrap().name().to_owned(),
                 });
-            },
+            }
             Bom::Utf32Be => {
-                let wide_bytes: Vec<u32> = raw.chunks(4)
-                                            .map(|chunk| chunk.iter().fold(0u32, |acc, &x| (acc << 8) | x as u32))
-                                            .collect();
+                let wide_bytes: Vec<u32> = raw
+                    .chunks(4)
+                    .map(|chunk| chunk.iter().fold(0u32, |acc, &x| (acc << 8) | x as u32))
+                    .collect();
                 match Utf32String::from_vec(wide_bytes) {
                     Ok(d) => {
                         // Not sure if this lib handles BOM
@@ -44,13 +44,21 @@ impl DecodedText {
                             orig_encoding: String::from("UTF-32BE"),
                         });
                     }
-                    Err(_) => { return Err(DecodingError); } 
+                    Err(_) => {
+                        return Err(DecodingError);
+                    }
                 }
-            },
+            }
             Bom::Utf32Le => {
-                let wide_bytes: Vec<u32> = raw.chunks(4)
-                                            .map(|chunk| chunk.iter().rev().fold(0u32, |acc, &x| (acc << 8) | x as u32))
-                                            .collect();
+                let wide_bytes: Vec<u32> = raw
+                    .chunks(4)
+                    .map(|chunk| {
+                        chunk
+                            .iter()
+                            .rev()
+                            .fold(0u32, |acc, &x| (acc << 8) | x as u32)
+                    })
+                    .collect();
                 match Utf32String::from_vec(wide_bytes) {
                     Ok(d) => {
                         // Not sure if this lib handles BOM
@@ -59,9 +67,11 @@ impl DecodedText {
                             orig_encoding: String::from("UTF-32LE"),
                         });
                     }
-                    Err(_) => { return Err(DecodingError); } 
+                    Err(_) => {
+                        return Err(DecodingError);
+                    }
                 }
-            },
+            }
             // No encoding_rs support for post UTF-8 encodings
             Bom::Bocu1 | Bom::Scsu | Bom::UtfEbcdic | Bom::Utf1 | Bom::Utf7 => (),
             Bom::Null => {
@@ -71,13 +81,13 @@ impl DecodedText {
                 if guess.1 {
                     encoding = Some(guess.0);
                 }
-            },
+            }
         }
 
         if encoding.is_none() {
             return Err(DecodingError);
         }
-        
+
         let decoded = encoding.unwrap().decode(raw);
 
         Ok(DecodedText {
@@ -95,6 +105,9 @@ impl fmt::Display for DecodingError {
 
 impl Default for DecodedText {
     fn default() -> Self {
-        Self { text: String::default(), orig_encoding: String::from("unknown") }
+        Self {
+            text: String::default(),
+            orig_encoding: String::from("unknown"),
+        }
     }
 }
