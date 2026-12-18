@@ -8,11 +8,11 @@ const ROUND_CONSTANTS: &[u32] = &[
     0x27B70A85, 0x2E1B2138, 0x4D2C6DFC, 0x53380D13, 0x650A7354, 0x766A0ABB, 0x81C2C92E, 0x92722C85,
     0xA2BFE8A1, 0xA81A664B, 0xC24B8B70, 0xC76C51A3, 0xD192E819, 0xD6990624, 0xF40E3585, 0x106AA070,
     0x19A4C116, 0x1E376C08, 0x2748774C, 0x34B0BCB5, 0x391C0CB3, 0x4ED8AA4A, 0x5B9CCA4F, 0x682E6FF3,
-    0x748F82EE, 0x78A5636F, 0x84C87814, 0x8CC70208, 0x90BEFFFA, 0xA4506CEB, 0xBEF9A3F7, 0xC67178F2
+    0x748F82EE, 0x78A5636F, 0x84C87814, 0x8CC70208, 0x90BEFFFA, 0xA4506CEB, 0xBEF9A3F7, 0xC67178F2,
 ];
 
 const MAGIC_CONSTANTS: &[u32] = &[
-    0x99036946, 0xE99DB8E7, 0xE3AE2FA7, 0xA339740, 0xF06EB6A9, 0x92FF9B65, 0x28F7873, 0x9070E316
+    0x99036946, 0xE99DB8E7, 0xE3AE2FA7, 0xA339740, 0xF06EB6A9, 0x92FF9B65, 0x28F7873, 0x9070E316,
 ];
 
 pub struct Sha256Custom {
@@ -21,9 +21,7 @@ pub struct Sha256Custom {
 
 impl Sha256Custom {
     pub fn new(state: [u32; 8]) -> Sha256Custom {
-        Sha256Custom {
-            state,
-        }
+        Sha256Custom { state }
     }
 
     pub fn encrypt(&mut self, data: &mut Vec<u8>) -> String {
@@ -32,11 +30,11 @@ impl Sha256Custom {
         let no_pad_len_bits = data_len_bits + 1 + 64;
         let pad_len_bits = (512_usize.wrapping_sub(no_pad_len_bits)) % 512;
         let pad_len = (pad_len_bits - 7) / 8;
-        
+
         data.push(b'\x80');
         data.resize(data.len() + pad_len, 0);
         data.extend((data_len_bits as u64).to_be_bytes());
-        
+
         for start in (0..data.len()).step_by(64) {
             let chunk = &data[start..(start + 64)];
             let mut round_state = Vec::new();
@@ -49,24 +47,47 @@ impl Sha256Custom {
             round_state.extend_from_within(0..);
 
             for i in 16..64 {
-                let s0 = Self::rotate_right(round_state[i - 15], 7) ^ Self::rotate_right(round_state[i - 15], 18) ^ (round_state[i - 15] >> 3);
-                let s1 = Self::rotate_right(round_state[i - 2], 17) ^ Self::rotate_right(round_state[i - 2], 19) ^ (round_state[i - 2] >> 10);
+                let s0 = Self::rotate_right(round_state[i - 15], 7)
+                    ^ Self::rotate_right(round_state[i - 15], 18)
+                    ^ (round_state[i - 15] >> 3);
+                let s1 = Self::rotate_right(round_state[i - 2], 17)
+                    ^ Self::rotate_right(round_state[i - 2], 19)
+                    ^ (round_state[i - 2] >> 10);
 
-                round_state[i] = round_state[i - 16].wrapping_add(s0).wrapping_add(round_state[i - 7]).wrapping_add(s1);
+                round_state[i] = round_state[i - 16]
+                    .wrapping_add(s0)
+                    .wrapping_add(round_state[i - 7])
+                    .wrapping_add(s1);
             }
 
-            let (mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h) = 
-            (self.state[0], self.state[1], self.state[2], self.state[3], self.state[4], self.state[5], self.state[6], self.state[7]);
+            let (mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut h) = (
+                self.state[0],
+                self.state[1],
+                self.state[2],
+                self.state[3],
+                self.state[4],
+                self.state[5],
+                self.state[6],
+                self.state[7],
+            );
 
             for i in 0..64 {
-                let s0 = Self::rotate_right(a, 2) ^ Self::rotate_right(a, 13) ^ Self::rotate_right(a, 22);
+                let s0 = Self::rotate_right(a, 2)
+                    ^ Self::rotate_right(a, 13)
+                    ^ Self::rotate_right(a, 22);
                 let maj = (a & b) ^ (a & c) ^ (b & c);
                 let t2 = s0.wrapping_add(maj);
 
-                let s1 = Self::rotate_right(e, 6) ^ Self::rotate_right(e, 11) ^ Self::rotate_right(e, 25);
+                let s1 = Self::rotate_right(e, 6)
+                    ^ Self::rotate_right(e, 11)
+                    ^ Self::rotate_right(e, 25);
                 let ch = (e & f) ^ ((!e) & g);
-                let t1 = h.wrapping_add(s1).wrapping_add(ch).wrapping_add(ROUND_CONSTANTS[i]).wrapping_add(round_state[i]);
-                
+                let t1 = h
+                    .wrapping_add(s1)
+                    .wrapping_add(ch)
+                    .wrapping_add(ROUND_CONSTANTS[i])
+                    .wrapping_add(round_state[i]);
+
                 h = g;
                 g = f;
                 f = e;
@@ -83,7 +104,11 @@ impl Sha256Custom {
             }
         }
 
-        let encrypted_bytes: Vec<u8> = self.state.iter().flat_map(|word| word.to_be_bytes()).collect();
+        let encrypted_bytes: Vec<u8> = self
+            .state
+            .iter()
+            .flat_map(|word| word.to_be_bytes())
+            .collect();
 
         hex::encode(encrypted_bytes)
     }
@@ -105,8 +130,12 @@ impl Sha256Custom {
         let mut y: u32 = 0x48853AFC;
 
         for offset in (0..enc.len()).step_by(8) {
-            x ^= u32::from_be_bytes(<[u8; 4]>::try_from(&enc.as_bytes()[offset..(offset + 4)]).unwrap());
-            y ^= u32::from_be_bytes(<[u8; 4]>::try_from(&enc.as_bytes()[(offset + 4)..(offset + 8)]).unwrap());
+            x ^= u32::from_be_bytes(
+                <[u8; 4]>::try_from(&enc.as_bytes()[offset..(offset + 4)]).unwrap(),
+            );
+            y ^= u32::from_be_bytes(
+                <[u8; 4]>::try_from(&enc.as_bytes()[(offset + 4)..(offset + 8)]).unwrap(),
+            );
 
             for _ in 0..4 {
                 for i in 0..2 {
@@ -129,7 +158,7 @@ impl Sha256Custom {
                     x ^= g.wrapping_add(1).wrapping_add(Self::rotate_left(g, 2));
                 }
             }
-            
+
             scrambled.extend(x.to_be_bytes());
             scrambled.extend(y.to_be_bytes());
         }
@@ -141,7 +170,6 @@ impl Sha256Custom {
             for (i, l_s) in last_scramble.into_iter().enumerate().take(limit) {
                 scrambled.push(l_s ^ unaligned_chunk.as_bytes()[i]);
             }
-
         }
         scrambled
     }

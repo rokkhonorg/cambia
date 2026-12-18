@@ -1,15 +1,15 @@
 #[macro_use]
 extern crate lazy_static;
 
-pub mod handler;
-pub mod extract;
-pub mod parser;
-pub mod translate;
-pub mod integrity;
-pub mod toc;
-pub mod track;
-pub mod util;
+pub mod drive;
 pub mod error;
 pub mod evaluate;
+pub mod extract;
+pub mod handler;
+pub mod integrity;
+pub mod parser;
 pub mod response;
-pub mod drive;
+pub mod toc;
+pub mod track;
+pub mod translate;
+pub mod util;

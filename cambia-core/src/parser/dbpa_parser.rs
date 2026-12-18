@@ -2,10 +2,18 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{error::CambiaError, extract::{Extractor, Quartet, ReadMode, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipStatus, AccurateRipUnit, TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{
+    error::CambiaError,
+    extract::{Extractor, Quartet, ReadMode, Ripper, TrackExtractor},
+    integrity::IntegrityChecker,
+    toc::{Toc, TocEntry, TocRaw},
+    track::{AccurateRipStatus, AccurateRipUnit, TestAndCopy, TrackEntry},
+    translate::{Translator, TranslatorCombined},
+    util::Time,
+};
 use simple_text_decode::DecodedText;
 
-use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
+use super::{split_tracks, ParsedLog, ParsedLogCombined, Parser, ParserCombined, ParserTrack};
 
 lazy_static! {
     // macOS builds omit the "Release x.y" entirely
@@ -49,19 +57,14 @@ struct DbpaParserTrack {
 
 impl DbpaParser {
     pub fn new(encoded_log: DecodedText) -> DbpaParser {
-        DbpaParser {
-            encoded_log,
-        }
+        DbpaParser { encoded_log }
     }
 }
 
 impl DbpaParserSingle {
     pub fn new(log: String) -> DbpaParserSingle {
         let (language, _) = DbpaParserSingle::translate(log.clone());
-        DbpaParserSingle {
-            log,
-            language,
-        }
+        DbpaParserSingle { log, language }
     }
 
     fn boolean_matcher(&self, regex: &Regex) -> Quartet {
@@ -74,16 +77,18 @@ impl DbpaParserSingle {
                     "No" => Quartet::False,
                     _ => Quartet::Unknown,
                 }
-            },
+            }
             None => Quartet::Unknown,
         }
     }
 
     fn optional_match<T>(&self, regex: &Regex) -> Option<T>
     where
-        T: FromStr, {
+        T: FromStr,
+    {
         regex.captures(&self.log).and_then(|val| {
-            val.name("value").and_then(|v| v.as_str().trim().parse::<T>().ok())
+            val.name("value")
+                .and_then(|v| v.as_str().trim().parse::<T>().ok())
         })
     }
 
@@ -97,11 +102,12 @@ impl DbpaParserSingle {
 
 impl ParserCombined for DbpaParser {
     fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
-        let parsed_logs: Vec<ParsedLog> = vec![DbpaParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
+        let parsed_logs: Vec<ParsedLog> =
+            vec![DbpaParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
         Ok(ParsedLogCombined {
             parsed_logs,
-            encoding: self.encoded_log.orig_encoding.to_string()
+            encoding: self.encoded_log.orig_encoding.to_string(),
         })
     }
 }
@@ -170,30 +176,41 @@ impl Extractor for DbpaParserSingle {
     fn extract_audio_encoder(&self) -> Vec<String> {
         let captures = ENCODER.captures(&self.log);
         match captures {
-            Some(captures) => vec![captures["value"].split_whitespace().next().unwrap_or_default().to_owned()],
+            Some(captures) => vec![captures["value"]
+                .split_whitespace()
+                .next()
+                .unwrap_or_default()
+                .to_owned()],
             None => Vec::new(),
         }
     }
 
     fn extract_toc(&self) -> Result<Toc, CambiaError> {
-        let entries: Vec<TocEntry> = self.tracks().iter().filter_map(|track| {
-            let captures = RIPPED.captures(&track.raw)?;
-            let start = captures["start"].parse::<u32>().ok()?;
-            let end = captures["end"].parse::<u32>().ok()?;
-            Some(TocEntry::new(
-                u32::from(track.num),
-                Time::from_frames(start),
-                Time::from_frames(end.saturating_sub(start)),
-                start,
-                end.saturating_sub(1),
-            ))
-        }).collect();
+        let entries: Vec<TocEntry> = self
+            .tracks()
+            .iter()
+            .filter_map(|track| {
+                let captures = RIPPED.captures(&track.raw)?;
+                let start = captures["start"].parse::<u32>().ok()?;
+                let end = captures["end"].parse::<u32>().ok()?;
+                Some(TocEntry::new(
+                    u32::from(track.num),
+                    Time::from_frames(start),
+                    Time::from_frames(end.saturating_sub(start)),
+                    start,
+                    end.saturating_sub(1),
+                ))
+            })
+            .collect();
 
         Ok(Toc::new(TocRaw::new(entries)))
     }
 
     fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
-        self.tracks().iter().map(|track| track.parse_track()).collect()
+        self.tracks()
+            .iter()
+            .map(|track| track.parse_track())
+            .collect()
     }
 }
 
@@ -235,14 +252,22 @@ impl TrackExtractor for DbpaParserTrack {
 
     fn extract_filenames(&self) -> Vec<String> {
         let filename = self.string_match(&FILENAME);
-        if filename.is_empty() { Vec::new() } else { vec![filename] }
+        if filename.is_empty() {
+            Vec::new()
+        } else {
+            vec![filename]
+        }
     }
 
     fn extract_extraction_speed(&self) -> Option<f64> {
         let captures = RIPPED.captures(&self.raw)?;
         let len = mm_ss_to_secs(&captures["len"])?;
         let took = mm_ss_to_secs(&captures["took"])?;
-        if took > 0.0 { Some(len / took) } else { None }
+        if took > 0.0 {
+            Some(len / took)
+        } else {
+            None
+        }
     }
 
     fn extract_test_and_copy(&self) -> TestAndCopy {
@@ -250,9 +275,14 @@ impl TrackExtractor for DbpaParserTrack {
     }
 
     fn extract_ar_info(&self) -> Result<Vec<AccurateRipUnit>, CambiaError> {
-        let version = AR_VERIFIED.captures(&self.raw)
+        let version = AR_VERIFIED
+            .captures(&self.raw)
             .and_then(|captures| captures.name("ver"))
-            .or_else(|| AR_CRC.captures(&self.raw).and_then(|captures| captures.name("ver")))
+            .or_else(|| {
+                AR_CRC
+                    .captures(&self.raw)
+                    .and_then(|captures| captures.name("ver"))
+            })
             .and_then(|m| m.as_str().parse::<u8>().ok())
             .unwrap_or(1);
         let crc = self.string_match(&AR_CRC).to_uppercase();
@@ -262,10 +292,21 @@ impl TrackExtractor for DbpaParserTrack {
                 let matching = captures["conf"].parse::<u32>().unwrap_or_default();
                 match &captures["verdict"] {
                     "Accurate" => vec![AccurateRipUnit::new_eac(version, crc, matching)],
-                    _ => vec![AccurateRipUnit::new_eac_mismatch(version, crc.clone(), crc, matching)],
+                    _ => vec![AccurateRipUnit::new_eac_mismatch(
+                        version,
+                        crc.clone(),
+                        crc,
+                        matching,
+                    )],
                 }
-            },
-            None if !crc.is_empty() => vec![AccurateRipUnit::new(Some(version), crc.clone(), crc, None, AccurateRipStatus::NotFound)],
+            }
+            None if !crc.is_empty() => vec![AccurateRipUnit::new(
+                Some(version),
+                crc.clone(),
+                crc,
+                None,
+                AccurateRipStatus::NotFound,
+            )],
             None => Vec::new(),
         })
     }

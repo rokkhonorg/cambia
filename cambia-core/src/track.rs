@@ -1,4 +1,4 @@
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 use crate::{integrity::Integrity, util::Time};
@@ -42,7 +42,13 @@ pub struct AccurateRipUnit {
 }
 
 impl AccurateRipUnit {
-    pub fn new(version: Option<u8>, sign: String, offset_sign: String, confidence: Option<AccurateRipConfidence>, status: AccurateRipStatus) -> Self {
+    pub fn new(
+        version: Option<u8>,
+        sign: String,
+        offset_sign: String,
+        confidence: Option<AccurateRipConfidence>,
+        status: AccurateRipStatus,
+    ) -> Self {
         Self {
             version,
             sign,
@@ -60,7 +66,7 @@ impl AccurateRipUnit {
             confidence: Some(AccurateRipConfidence::new(
                 Some(matching),
                 None,
-                AccurateRipOffset::Same
+                AccurateRipOffset::Same,
             )),
             status: AccurateRipStatus::Match,
         }
@@ -74,7 +80,7 @@ impl AccurateRipUnit {
             confidence: Some(AccurateRipConfidence::new(
                 Some(matching),
                 None,
-                AccurateRipOffset::Different(None)
+                AccurateRipOffset::Different(None),
             )),
             status: AccurateRipStatus::Mismatch,
         }
@@ -90,7 +96,12 @@ impl AccurateRipUnit {
         }
     }
 
-    pub fn new_xld(version: Option<u8>, sign: String, offset_sign: String, confidence: Option<AccurateRipConfidence>) -> Self {
+    pub fn new_xld(
+        version: Option<u8>,
+        sign: String,
+        offset_sign: String,
+        confidence: Option<AccurateRipConfidence>,
+    ) -> Self {
         let status = if confidence.as_ref().is_none() {
             AccurateRipStatus::NotFound
         } else {
@@ -99,7 +110,7 @@ impl AccurateRipUnit {
                 AccurateRipOffset::Different(_) => AccurateRipStatus::Offsetted,
             }
         };
-        
+
         Self {
             version,
             sign,
@@ -139,15 +150,19 @@ pub enum AccurateRipConfidenceTotal {
 pub struct AccurateRipConfidence {
     pub matching: Option<u32>,
     pub total: Option<AccurateRipConfidenceTotal>,
-    pub offset: AccurateRipOffset
+    pub offset: AccurateRipOffset,
 }
 
 impl AccurateRipConfidence {
-    pub fn new(matching: Option<u32>, total: Option<AccurateRipConfidenceTotal>, offset: AccurateRipOffset) -> Self {
+    pub fn new(
+        matching: Option<u32>,
+        total: Option<AccurateRipConfidenceTotal>,
+        offset: AccurateRipOffset,
+    ) -> Self {
         Self {
             matching,
             total,
-            offset
+            offset,
         }
     }
 }
@@ -170,23 +185,47 @@ pub struct TrackError {
     pub read: TrackErrorData,
     #[serde(skip_serializing_if = "TrackErrorData::is_default")]
     pub skip: TrackErrorData,
-    #[serde(skip_serializing_if = "TrackErrorData::is_default", rename = "Jitter (maybe fixed)")]
+    #[serde(
+        skip_serializing_if = "TrackErrorData::is_default",
+        rename = "Jitter (maybe fixed)"
+    )]
     pub jitter_generic: TrackErrorData,
-    #[serde(skip_serializing_if = "TrackErrorData::is_default", rename = "Edge jitter (maybe fixed)")]
+    #[serde(
+        skip_serializing_if = "TrackErrorData::is_default",
+        rename = "Edge jitter (maybe fixed)"
+    )]
     pub jitter_edge: TrackErrorData,
-    #[serde(skip_serializing_if = "TrackErrorData::is_default", rename = "Atom jitter (maybe fixed)")]
+    #[serde(
+        skip_serializing_if = "TrackErrorData::is_default",
+        rename = "Atom jitter (maybe fixed)"
+    )]
     pub jitter_atom: TrackErrorData,
     #[serde(skip_serializing_if = "TrackErrorData::is_default")]
     pub drift: TrackErrorData,
-    #[serde(skip_serializing_if = "TrackErrorData::is_default", rename = "Dropped bytes")]
+    #[serde(
+        skip_serializing_if = "TrackErrorData::is_default",
+        rename = "Dropped bytes"
+    )]
     pub dropped: TrackErrorData,
-    #[serde(skip_serializing_if = "TrackErrorData::is_default", rename = "Duplicated bytes")]
+    #[serde(
+        skip_serializing_if = "TrackErrorData::is_default",
+        rename = "Duplicated bytes"
+    )]
     pub duplicated: TrackErrorData,
-    #[serde(skip_serializing_if = "TrackErrorData::is_default", rename = "Damaged sectors")]
+    #[serde(
+        skip_serializing_if = "TrackErrorData::is_default",
+        rename = "Damaged sectors"
+    )]
     pub damaged_sectors: TrackErrorData,
-    #[serde(skip_serializing_if = "TrackErrorData::is_default", rename = "Inconsistency in error sectors")]
+    #[serde(
+        skip_serializing_if = "TrackErrorData::is_default",
+        rename = "Inconsistency in error sectors"
+    )]
     pub inconsistent_err_sectors: TrackErrorData,
-    #[serde(skip_serializing_if = "TrackErrorData::is_default", rename = "Missing samples")]
+    #[serde(
+        skip_serializing_if = "TrackErrorData::is_default",
+        rename = "Missing samples"
+    )]
     pub missing_samples: TrackErrorData,
 }
 
@@ -222,7 +261,19 @@ impl TrackError {
     }
 
     #[allow(clippy::too_many_arguments)]
-    pub fn new_xld(read: u32, skip: u32, jitter_generic: u32, jitter_edge: u32, jitter_atom: u32, drift: u32, dropped: u32, duplicated: u32, damaged_sectors: TrackErrorData, inconsistent_err_sectors: TrackErrorData, missing_samples: bool) -> Self {
+    pub fn new_xld(
+        read: u32,
+        skip: u32,
+        jitter_generic: u32,
+        jitter_edge: u32,
+        jitter_atom: u32,
+        drift: u32,
+        dropped: u32,
+        duplicated: u32,
+        damaged_sectors: TrackErrorData,
+        inconsistent_err_sectors: TrackErrorData,
+        missing_samples: bool,
+    ) -> Self {
         TrackError {
             read: TrackErrorData::new_from_count(read),
             skip: TrackErrorData::new_from_count(skip),
@@ -238,7 +289,12 @@ impl TrackError {
         }
     }
 
-    pub fn new_ezcd(read: TrackErrorData, jitter_generic: TrackErrorData, damaged_sectors: TrackErrorData, inconsistent_err_sectors: TrackErrorData) -> Self {
+    pub fn new_ezcd(
+        read: TrackErrorData,
+        jitter_generic: TrackErrorData,
+        damaged_sectors: TrackErrorData,
+        inconsistent_err_sectors: TrackErrorData,
+    ) -> Self {
         TrackError {
             read,
             skip: TrackErrorData::default(),
@@ -261,11 +317,17 @@ impl TrackErrorData {
     }
 
     pub fn new_from_count(count: u32) -> Self {
-        TrackErrorData { count, ranges: Vec::new() }
+        TrackErrorData {
+            count,
+            ranges: Vec::new(),
+        }
     }
 
     pub fn new_from_bool(errored: bool) -> Self {
-        TrackErrorData { count: u32::from(errored), ranges: Vec::new() }
+        TrackErrorData {
+            count: u32::from(errored),
+            ranges: Vec::new(),
+        }
     }
 
     pub fn is_default(&self) -> bool {
@@ -289,10 +351,11 @@ impl TestAndCopy {
         test_hash: String,
         copy_hash: String,
         test_skipzero_hash: String,
-        copy_skipzero_hash: String
+        copy_skipzero_hash: String,
     ) -> Self {
         let integrity = Integrity::check_integrity(&test_hash, &copy_hash);
-        let integrity_skipzero = Integrity::check_integrity(&test_skipzero_hash, &copy_skipzero_hash);
+        let integrity_skipzero =
+            Integrity::check_integrity(&test_skipzero_hash, &copy_skipzero_hash);
         TestAndCopy {
             test_hash,
             copy_hash,
@@ -313,7 +376,8 @@ impl TestAndCopy {
 
     pub fn new_integrity_no_data(test_hash: String, copy_hash: String) -> Self {
         let mut tc = TestAndCopy::new_no_skipzero(test_hash, copy_hash);
-        if tc.integrity == Integrity::Match && !tc.test_hash.is_empty() && !tc.copy_hash.is_empty() {
+        if tc.integrity == Integrity::Match && !tc.test_hash.is_empty() && !tc.copy_hash.is_empty()
+        {
             tc.integrity = Integrity::Unknown;
             tc.integrity_skipzero = Integrity::Unknown;
         }

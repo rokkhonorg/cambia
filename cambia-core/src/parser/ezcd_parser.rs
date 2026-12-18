@@ -2,10 +2,18 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{error::CambiaError, extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{
+    error::CambiaError,
+    extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor},
+    integrity::IntegrityChecker,
+    toc::{Toc, TocEntry, TocRaw},
+    track::{TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange},
+    translate::{Translator, TranslatorCombined},
+    util::Time,
+};
 use simple_text_decode::DecodedText;
 
-use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
+use super::{split_tracks, ParsedLog, ParsedLogCombined, Parser, ParserCombined, ParserTrack};
 
 lazy_static! {
     static ref RIPPER_VERSION: Regex = Regex::new(r"EZ CD Audio Converter (\S+)").unwrap();
@@ -61,19 +69,14 @@ struct EzcdParserTrack {
 
 impl EzcdParser {
     pub fn new(encoded_log: DecodedText) -> EzcdParser {
-        EzcdParser {
-            encoded_log,
-        }
+        EzcdParser { encoded_log }
     }
 }
 
 impl EzcdParserSingle {
     pub fn new(log: String) -> EzcdParserSingle {
         let (language, _) = EzcdParserSingle::translate(log.clone());
-        EzcdParserSingle {
-            log,
-            language,
-        }
+        EzcdParserSingle { log, language }
     }
 
     fn boolean_matcher(&self, regex: &Regex) -> Quartet {
@@ -86,7 +89,7 @@ impl EzcdParserSingle {
                     "Disabled" => Quartet::False,
                     _ => Quartet::Unknown,
                 }
-            },
+            }
             None => Quartet::Unknown,
         }
     }
@@ -100,47 +103,61 @@ impl EzcdParserSingle {
 
     fn optional_match<T>(&self, regex: &Regex) -> Option<T>
     where
-        T: FromStr, {
+        T: FromStr,
+    {
         regex.captures(&self.log).and_then(|val| {
-            val.name("value").and_then(|v| v.as_str().trim().parse::<T>().ok())
+            val.name("value")
+                .and_then(|v| v.as_str().trim().parse::<T>().ok())
         })
     }
 
     fn toc_extras(&self) -> Vec<(u8, Option<Time>, Option<bool>)> {
-        TOC.captures_iter(&self.log).filter_map(|captures| {
-            let num = captures["track"].parse::<u8>().ok()?;
-            let rest = &captures["rest"];
-            let pregap = PREGAP.captures(rest).and_then(|pregap| Time::from_mm_ss_ff(&pregap["time"]).ok());
-            let preemphasis = PREEMPHASIS.captures(rest).map(|preemphasis| &preemphasis["value"] != "No");
-            Some((num, pregap, preemphasis))
-        }).collect()
+        TOC.captures_iter(&self.log)
+            .filter_map(|captures| {
+                let num = captures["track"].parse::<u8>().ok()?;
+                let rest = &captures["rest"];
+                let pregap = PREGAP
+                    .captures(rest)
+                    .and_then(|pregap| Time::from_mm_ss_ff(&pregap["time"]).ok());
+                let preemphasis = PREEMPHASIS
+                    .captures(rest)
+                    .map(|preemphasis| &preemphasis["value"] != "No");
+                Some((num, pregap, preemphasis))
+            })
+            .collect()
     }
 
     fn tracks(&self) -> Vec<EzcdParserTrack> {
-        let details = DETAILS.find(&self.log).map_or(self.log.as_str(), |m| &self.log[m.end()..]);
+        let details = DETAILS
+            .find(&self.log)
+            .map_or(self.log.as_str(), |m| &self.log[m.end()..]);
         let is_range = self.string_match(&PROFILE) == "Range";
         let toc_extras = self.toc_extras();
 
-        split_tracks(details, &SPLIT_TRACKS).into_iter().map(|(num, raw)| {
-            let extras = toc_extras.iter().find(|(track, _, _)| *track == num);
-            EzcdParserTrack::new(
-                num,
-                is_range,
-                extras.and_then(|(_, pregap, _)| *pregap),
-                extras.and_then(|(_, _, preemphasis)| *preemphasis),
-                raw.to_owned(),
-            )
-        }).collect()
+        split_tracks(details, &SPLIT_TRACKS)
+            .into_iter()
+            .map(|(num, raw)| {
+                let extras = toc_extras.iter().find(|(track, _, _)| *track == num);
+                EzcdParserTrack::new(
+                    num,
+                    is_range,
+                    extras.and_then(|(_, pregap, _)| *pregap),
+                    extras.and_then(|(_, _, preemphasis)| *preemphasis),
+                    raw.to_owned(),
+                )
+            })
+            .collect()
     }
 }
 
 impl ParserCombined for EzcdParser {
     fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
-        let parsed_logs: Vec<ParsedLog> = vec![EzcdParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
+        let parsed_logs: Vec<ParsedLog> =
+            vec![EzcdParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
         Ok(ParsedLogCombined {
             parsed_logs,
-            encoding: self.encoded_log.orig_encoding.to_string()
+            encoding: self.encoded_log.orig_encoding.to_string(),
         })
     }
 }
@@ -176,10 +193,12 @@ impl Extractor for EzcdParserSingle {
             Some(captures) => {
                 let relinfo = captures.name("relinfo").unwrap().as_str();
                 match relinfo.split_once(" - ") {
-                    Some((artist, title)) => ReleaseInfo::new(artist.trim().to_owned(), title.trim().to_owned()),
+                    Some((artist, title)) => {
+                        ReleaseInfo::new(artist.trim().to_owned(), title.trim().to_owned())
+                    }
                     None => ReleaseInfo::new(String::new(), relinfo.trim().to_owned()),
                 }
-            },
+            }
             None => ReleaseInfo::default(),
         }
     }
@@ -187,7 +206,10 @@ impl Extractor for EzcdParserSingle {
     fn extract_drive(&self) -> String {
         let captures = USED_DRIVE.captures(&self.log);
         match captures {
-            Some(captures) => DRIVE_TRIM.replace(captures["drive"].trim(), "").trim().to_string(),
+            Some(captures) => DRIVE_TRIM
+                .replace(captures["drive"].trim(), "")
+                .trim()
+                .to_string(),
             None => String::default(),
         }
     }
@@ -213,7 +235,10 @@ impl Extractor for EzcdParserSingle {
     }
 
     fn extract_delete_silence(&self) -> Quartet {
-        let deletes: Vec<bool> = DELETE_SILENCE.captures_iter(&self.log).map(|captures| &captures["boolean"] == "Enabled").collect();
+        let deletes: Vec<bool> = DELETE_SILENCE
+            .captures_iter(&self.log)
+            .map(|captures| &captures["boolean"] == "Enabled")
+            .collect();
         if deletes.contains(&true) {
             Quartet::True
         } else if deletes.is_empty() {
@@ -230,7 +255,13 @@ impl Extractor for EzcdParserSingle {
     fn extract_test_and_copy(&self) -> Quartet {
         match self.boolean_matcher(&VERIFY_AUDIO) {
             Quartet::Unknown => match VERIFY_COLUMN.captures(&self.log) {
-                Some(captures) => if captures.name("verify").is_some() { Quartet::True } else { Quartet::False },
+                Some(captures) => {
+                    if captures.name("verify").is_some() {
+                        Quartet::True
+                    } else {
+                        Quartet::False
+                    }
+                }
                 None => Quartet::Unknown,
             },
             other => other,
@@ -239,7 +270,10 @@ impl Extractor for EzcdParserSingle {
 
     // Image profiles log no gain lines, but gain that was never calculated was never applied
     fn extract_normalize(&self) -> Quartet {
-        let gains: Vec<String> = NORMALIZE.captures_iter(&self.log).map(|captures| captures["value"].to_owned()).collect();
+        let gains: Vec<String> = NORMALIZE
+            .captures_iter(&self.log)
+            .map(|captures| captures["value"].to_owned())
+            .collect();
         if gains.iter().any(|gain| gain != "Disabled") {
             Quartet::True
         } else if !gains.is_empty() {
@@ -254,7 +288,11 @@ impl Extractor for EzcdParserSingle {
 
     fn extract_read_mode(&self) -> ReadMode {
         match self.string_match(&READ_MODE).as_str() {
-            "Normal" | "Error detection" | "Error detection (compatibility)" | "Simple error detection" | "Advanced error detection" => ReadMode::Burst,
+            "Normal"
+            | "Error detection"
+            | "Error detection (compatibility)"
+            | "Simple error detection"
+            | "Advanced error detection" => ReadMode::Burst,
             _ => ReadMode::Unknown,
         }
     }
@@ -272,36 +310,46 @@ impl Extractor for EzcdParserSingle {
         match captures {
             Some(captures) => vec![captures["value"].to_ascii_lowercase()],
             None => {
-                let mut extensions: Vec<String> = self.tracks().iter().filter_map(|track| {
-                    std::path::Path::new(&track.string_match(&FILENAME))
-                        .extension()
-                        .map(|extension| extension.to_string_lossy().to_ascii_lowercase())
-                }).collect();
+                let mut extensions: Vec<String> = self
+                    .tracks()
+                    .iter()
+                    .filter_map(|track| {
+                        std::path::Path::new(&track.string_match(&FILENAME))
+                            .extension()
+                            .map(|extension| extension.to_string_lossy().to_ascii_lowercase())
+                    })
+                    .collect();
                 extensions.sort();
                 extensions.dedup();
                 extensions
-            },
+            }
         }
     }
 
     fn extract_toc(&self) -> Result<Toc, CambiaError> {
-        let entries: Vec<TocEntry> = TOC.captures_iter(&self.log).filter_map(|captures| {
-            let start_sector = captures["start_sector"].parse::<u32>().ok()?;
-            let end_sector = captures["end_sector"].parse::<u32>().ok()?;
-            Some(TocEntry::new(
-                captures["track"].parse::<u32>().ok()?,
-                Time::from_frames(start_sector),
-                Time::from_frames((end_sector + 1).checked_sub(start_sector)?),
-                start_sector,
-                end_sector,
-            ))
-        }).collect();
+        let entries: Vec<TocEntry> = TOC
+            .captures_iter(&self.log)
+            .filter_map(|captures| {
+                let start_sector = captures["start_sector"].parse::<u32>().ok()?;
+                let end_sector = captures["end_sector"].parse::<u32>().ok()?;
+                Some(TocEntry::new(
+                    captures["track"].parse::<u32>().ok()?,
+                    Time::from_frames(start_sector),
+                    Time::from_frames((end_sector + 1).checked_sub(start_sector)?),
+                    start_sector,
+                    end_sector,
+                ))
+            })
+            .collect();
 
         Ok(Toc::new(TocRaw::new(entries)))
     }
 
     fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
-        self.tracks().iter().map(|track| track.parse_track()).collect()
+        self.tracks()
+            .iter()
+            .map(|track| track.parse_track())
+            .collect()
     }
 }
 
@@ -314,8 +362,20 @@ impl Translator for EzcdParserSingle {
 impl IntegrityChecker for EzcdParserSingle {}
 
 impl EzcdParserTrack {
-    fn new(num: u8, is_range: bool, pregap: Option<Time>, preemphasis: Option<bool>, raw: String) -> Self {
-        EzcdParserTrack { num, is_range, pregap, preemphasis, raw }
+    fn new(
+        num: u8,
+        is_range: bool,
+        pregap: Option<Time>,
+        preemphasis: Option<bool>,
+        raw: String,
+    ) -> Self {
+        EzcdParserTrack {
+            num,
+            is_range,
+            pregap,
+            preemphasis,
+            raw,
+        }
     }
 
     fn string_match(&self, regex: &Regex) -> String {
@@ -343,7 +403,11 @@ impl TrackExtractor for EzcdParserTrack {
 
     fn extract_filenames(&self) -> Vec<String> {
         let filename = self.string_match(&FILENAME);
-        if filename.is_empty() { Vec::new() } else { vec![filename] }
+        if filename.is_empty() {
+            Vec::new()
+        } else {
+            vec![filename]
+        }
     }
 
     fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
@@ -369,19 +433,38 @@ impl TrackExtractor for EzcdParserTrack {
                     for kind in ERROR_KIND.captures_iter(captures.name("kinds").unwrap().as_str()) {
                         sectors.push((kind.get(1).unwrap().as_str(), pos));
                     }
-                },
+                }
             }
         }
 
-        let errors = |error_type: &str| error_data(sectors.iter().filter(|(kind, _)| *kind == error_type).map(|(_, pos)| *pos).collect());
+        let errors = |error_type: &str| {
+            error_data(
+                sectors
+                    .iter()
+                    .filter(|(kind, _)| *kind == error_type)
+                    .map(|(_, pos)| *pos)
+                    .collect(),
+            )
+        };
 
-        Ok(TrackError::new_ezcd(errors("Read"), errors("Synchronization"), errors("Data"), errors("CRC")))
+        Ok(TrackError::new_ezcd(
+            errors("Read"),
+            errors("Synchronization"),
+            errors("Data"),
+            errors("CRC"),
+        ))
     }
 }
 
 fn frames(msf: &str) -> u32 {
-    let mut parts = msf.split(':').map(|part| part.parse::<u32>().unwrap_or_default());
-    let (m, s, f) = (parts.next().unwrap_or_default(), parts.next().unwrap_or_default(), parts.next().unwrap_or_default());
+    let mut parts = msf
+        .split(':')
+        .map(|part| part.parse::<u32>().unwrap_or_default());
+    let (m, s, f) = (
+        parts.next().unwrap_or_default(),
+        parts.next().unwrap_or_default(),
+        parts.next().unwrap_or_default(),
+    );
     (m * 60 + s) * 75 + f
 }
 
@@ -398,6 +481,11 @@ fn error_data(mut positions: Vec<u32>) -> TrackErrorData {
         }
     }
 
-    let ranges = spans.into_iter().map(|(start, end)| TrackErrorRange::new_from_end(Time::from_frames(start), Time::from_frames(end))).collect();
+    let ranges = spans
+        .into_iter()
+        .map(|(start, end)| {
+            TrackErrorRange::new_from_end(Time::from_frames(start), Time::from_frames(end))
+        })
+        .collect();
     TrackErrorData::new(count, ranges)
 }
