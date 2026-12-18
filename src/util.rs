@@ -1,5 +1,5 @@
 use crate::Args;
-use cambia_core::handler::parse_log_bytes;
+use cambia_core::handler::parse_log;
 use std::fs::OpenOptions;
 use std::io::Read;
 use std::path::PathBuf;
@@ -14,12 +14,12 @@ pub fn parse_file(filepath: &str, args: Args) {
 
     fh.read_to_end(&mut raw).expect("Could not read file");
 
-    let parsed = match parse_log_bytes(Vec::new(), &raw) {
+    let parsed = match parse_log(&raw) {
         Ok(parsed) => parsed,
         Err(_) => return,
     };
 
-    if let Ok(parsed) = parse_log_bytes(Vec::new(), &raw) {
+    if let Ok(parsed) = parse_log(&raw) {
         println!("{}", serde_json::to_string(&parsed).unwrap());
     }
 

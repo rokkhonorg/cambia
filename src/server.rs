@@ -17,7 +17,7 @@ use axum_client_ip::{InsecureClientIp, SecureClientIp, SecureClientIpSource};
 use axum_extra::{headers::UserAgent, TypedHeader};
 use axum_msgpack::MsgPackRaw;
 use cambia_core::error::CambiaError;
-use cambia_core::handler::{parse_log_bytes, translate_log_bytes};
+use cambia_core::handler::{parse_log, parse_log_bytes, translate_log_bytes};
 use cambia_core::response::CambiaResponse;
 use futures::{sink::SinkExt, stream::StreamExt};
 use rust_embed::RustEmbed;
@@ -276,7 +276,7 @@ impl CambiaServer {
 
     async fn upload_log(fmt: Format, bytes: Bytes) -> impl IntoResponse {
         let bytes_vec = bytes.to_vec();
-        match parse_log_bytes(Vec::new(), &bytes_vec) {
+        match parse_log(&bytes_vec) {
             Ok(parsed) => {
                 tracing::debug!("{}", serde_json::to_string(&parsed).unwrap());
                 (StatusCode::OK, fmt.render(parsed))

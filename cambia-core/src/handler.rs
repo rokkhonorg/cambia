@@ -53,6 +53,12 @@ pub fn detect_ripper(encoded_log: DecodedText) -> Result<Box<dyn ParserCombined>
     }
 }
 
+/// Parse and evaluate a log. The response id is the xxh3 hash of `log_raw`.
+pub fn parse_log(log_raw: &[u8]) -> Result<CambiaResponse, CambiaError> {
+    parse_log_bytes(Vec::new(), log_raw)
+}
+
+/// Like [`parse_log`], but with a caller-supplied response id (an empty `id` falls back to the hash).
 pub fn parse_log_bytes(id: Vec<u8>, log_raw: &[u8]) -> Result<CambiaResponse, CambiaError> {
     if log_raw.is_empty() {
         return Err(CambiaError::new(id, "Empty request body"));

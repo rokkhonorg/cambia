@@ -1,4 +1,4 @@
-use cambia_core::handler::parse_log_bytes;
+use cambia_core::handler::parse_log;
 
 // Real logs from the OPSnet/Logchecker test suite
 const EAC: &str = include_str!("data/eac.log");
@@ -45,9 +45,9 @@ fn malformed_logs_are_rejected() {
         (WHIPPER, "Pre-gap length: 00:02:00", "Pre-gap length: 0"),
     ];
     for (log, from, to) in cases {
-        assert!(parse_log_bytes(Vec::new(), log.as_bytes()).is_ok());
+        assert!(parse_log(log.as_bytes()).is_ok());
         assert!(log.contains(from), "{from:?} is not in the log");
-        let error = parse_log_bytes(Vec::new(), log.replace(from, to).as_bytes()).err();
+        let error = parse_log(log.replace(from, to).as_bytes()).err();
         assert_eq!(
             error.map(|error| error.message).as_deref(),
             Some("Malformed log"),
@@ -62,5 +62,5 @@ fn unreadable_whipper_version_does_not_panic() {
         "whipper 0.7.4.dev76",
         "whipper 99999999999999999999.7.4.dev76",
     );
-    assert!(parse_log_bytes(Vec::new(), log.as_bytes()).is_ok());
+    assert!(parse_log(log.as_bytes()).is_ok());
 }
