@@ -76,9 +76,7 @@
 {#if res}
 	{@const combinedLog = res.parsed.parsed_logs.length > 1 ? true : false}
 	{@const parsedLog = res.parsed.parsed_logs[pageIndex]}
-	{@const ev = res.evaluation_combined.filter((ec) => ec.evaluator === 'OPS')[0].evaluations[
-		pageIndex
-	]}
+	{@const ev = res.ops_evaluation.evaluations[pageIndex]}
 	{#if combinedLog}
 		<div class="flex justify-between items-end md:items-center">
 			<span class="text-xs uppercase tracking-widest mb-2 md:mb-0">Combined Log</span>
@@ -113,13 +111,13 @@
 			<div class="flex flex-col gap-y-4">
 				<div class="flex gap-x-4">
 					<div class="flex flex-col w-1/2 gap-4">
-						{#key res.evaluation_combined}
-							<Grade evaluations={res.evaluation_combined} />
+						{#key res.ops_evaluation}
+							<Grade evaluation={res.ops_evaluation} />
 						{/key}
 						{#key pageIndex}
 							<EvaluationInfo
 								logs={res.parsed}
-								combinedEvals={res.evaluation_combined}
+								evaluationCombined={res.ops_evaluation}
 								selectedLogIdx={pageIndex}
 							/>
 						{/key}
@@ -146,13 +144,13 @@
 			</div>
 		{:else}
 			<div class="flex flex-col gap-4">
-				{#key res.evaluation_combined}
-					<Grade evaluations={res.evaluation_combined} />
+				{#key res.ops_evaluation}
+					<Grade evaluation={res.ops_evaluation} />
 				{/key}
 				{#key pageIndex}
 					<EvaluationInfo
 						logs={res.parsed}
-						combinedEvals={res.evaluation_combined}
+						evaluationCombined={res.ops_evaluation}
 						selectedLogIdx={pageIndex}
 					/>
 				{/key}

@@ -30,10 +30,7 @@
 			href="{removeRoute(location.pathname, page.route.id)}/log?id={hexify(content.id)}"
 			>{res.filename}</a
 		>
-		<InfoOverview
-			parsedLogs={content.parsed}
-			evalCombined={content.evaluation_combined.filter((e) => e.evaluator === 'OPS')[0]}
-		/>
+		<InfoOverview parsedLogs={content.parsed} evalCombined={content.ops_evaluation} />
 	{:else if res.content && isCambiaError(res.content) && res.status === 'errored'}
 		<div class="flex flex-col gap-2">
 			<span class="font-mono text-xs text-ellipsis line-clamp-1">{res.filename}</span>

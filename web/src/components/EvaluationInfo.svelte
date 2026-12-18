@@ -18,11 +18,11 @@
 
 	interface Props {
 		logs: ParsedLogCombined;
-		combinedEvals: EvaluationCombined[];
+		evaluationCombined: EvaluationCombined<number>;
 		selectedLogIdx: number;
 	}
 
-	let { logs, combinedEvals, selectedLogIdx }: Props = $props();
+	let { logs, evaluationCombined, selectedLogIdx }: Props = $props();
 
 	/**
 	 * Skeleton v5's TreeView is driven by a collection of plain data rather than
@@ -33,16 +33,15 @@
 		id: string;
 		kind: 'root' | 'evaluator' | 'scope' | 'unit' | 'none';
 		evaluator?: EvaluatorType;
-		score?: string;
-		combinedScore?: string;
+		score?: number;
+		combinedScore?: number;
 		scope?: string;
-		unit?: EvaluationUnit;
+		unit?: EvaluationUnit<number>;
 		checksum?: Checksum;
 		children?: EvalNode[];
 	};
 
 	const tree: { root: EvalNode; expanded: string[] } = $derived.by(() => {
-		const evaluationCombined = combinedEvals.filter((e) => e.evaluator === 'OPS')[0];
 		const evaluation_units = evaluationCombined.evaluations[selectedLogIdx].evaluation_units;
 		const unitsByScope: { [key: string]: EvaluationUnitAggregate } = {};
 		const expanded: string[] = [];

@@ -20,7 +20,7 @@
 
 	interface Props {
 		parsedLog: ParsedLog;
-		evaluation: Evaluation;
+		evaluation: Evaluation<number>;
 	}
 
 	let { parsedLog, evaluation }: Props = $props();

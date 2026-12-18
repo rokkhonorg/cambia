@@ -4,7 +4,7 @@
 	import { Tooltip } from 'bits-ui';
 
 	interface Props {
-		gradeMap: Map<string, string>[];
+		gradeMap: Map<string, number>[];
 		index: number;
 		gradeKey: string;
 		actualValue: Quartet;
@@ -15,11 +15,11 @@
 	let { gradeMap, index, gradeKey, actualValue, miniName, hideLabel }: Props = $props();
 
 	// FIXME: This is a temp hack
-	function opsMap(val: string | undefined): string {
+	function opsMap(val: number | undefined): string {
 		switch (val) {
 			case undefined:
 				return 'Good';
-			case '-1':
+			case -1:
 				return 'NotIdeal';
 			default:
 				return 'Bad';

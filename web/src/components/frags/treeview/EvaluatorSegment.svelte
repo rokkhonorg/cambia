@@ -4,8 +4,8 @@
 
 	interface Props {
 		evaluator: EvaluatorType;
-		score: string;
-		combinedScore: string;
+		score: number;
+		combinedScore: number;
 	}
 
 	let { evaluator, score, combinedScore }: Props = $props();

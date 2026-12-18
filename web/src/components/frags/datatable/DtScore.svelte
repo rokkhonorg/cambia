@@ -9,11 +9,15 @@
 	let { res }: Props = $props();
 	let score = $derived(
 		res.content && isCambiaResponse(res.content) && res.status === 'processed'
-			? res.content!.evaluation_combined.filter((x) => x.evaluator === 'OPS')[0].combined_score
-			: 'N/A'
+			? res.content!.ops_evaluation.combined_score
+			: null
 	);
 </script>
 
-{#if score}
-	<div class="flex chip {getScoreVariant(score)} rounded-full pointer-events-none">{score}</div>
-{/if}
+<div
+	class="flex chip {score === null
+		? 'preset-tonal-surface'
+		: getScoreVariant(score)} rounded-full pointer-events-none"
+>
+	{score ?? 'N/A'}
+</div>
