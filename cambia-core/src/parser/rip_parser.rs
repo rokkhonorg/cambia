@@ -2,10 +2,20 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{error::CambiaError, extract::{Extractor, Quartet, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{
+    error::CambiaError,
+    extract::{Extractor, Quartet, ReleaseInfo, Ripper, TrackExtractor},
+    integrity::IntegrityChecker,
+    toc::{Toc, TocEntry, TocRaw},
+    track::{
+        AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TrackEntry,
+    },
+    translate::{Translator, TranslatorCombined},
+    util::Time,
+};
 use simple_text_decode::DecodedText;
 
-use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
+use super::{split_tracks, ParsedLog, ParsedLogCombined, Parser, ParserCombined, ParserTrack};
 
 lazy_static! {
     static ref RIPPER_VERSION: Regex = Regex::new(r"^Rip (.+?) Audio Extraction Log").unwrap();
@@ -28,7 +38,10 @@ lazy_static! {
 
 // Rip prints AccurateRip checksums sign-extended to 64 bits
 fn low32(hex: &str) -> String {
-    format!("{:08X}", u64::from_str_radix(hex, 16).unwrap_or_default() as u32)
+    format!(
+        "{:08X}",
+        u64::from_str_radix(hex, 16).unwrap_or_default() as u32
+    )
 }
 
 pub struct RipParser {
@@ -47,19 +60,14 @@ struct RipParserTrack {
 
 impl RipParser {
     pub fn new(encoded_log: DecodedText) -> RipParser {
-        RipParser {
-            encoded_log,
-        }
+        RipParser { encoded_log }
     }
 }
 
 impl RipParserSingle {
     pub fn new(log: String) -> RipParserSingle {
         let (language, _) = RipParserSingle::translate(log.clone());
-        RipParserSingle {
-            log,
-            language,
-        }
+        RipParserSingle { log, language }
     }
 
     fn boolean_matcher(&self, regex: &Regex) -> Quartet {
@@ -72,7 +80,7 @@ impl RipParserSingle {
                     "No" => Quartet::False,
                     _ => Quartet::Unknown,
                 }
-            },
+            }
             None => Quartet::Unknown,
         }
     }
@@ -86,9 +94,11 @@ impl RipParserSingle {
 
     fn optional_match<T>(&self, regex: &Regex) -> Option<T>
     where
-        T: FromStr, {
+        T: FromStr,
+    {
         regex.captures(&self.log).and_then(|val| {
-            val.name("value").and_then(|v| v.as_str().trim().parse::<T>().ok())
+            val.name("value")
+                .and_then(|v| v.as_str().trim().parse::<T>().ok())
         })
     }
 
@@ -102,11 +112,12 @@ impl RipParserSingle {
 
 impl ParserCombined for RipParser {
     fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
-        let parsed_logs: Vec<ParsedLog> = vec![RipParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
+        let parsed_logs: Vec<ParsedLog> =
+            vec![RipParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
         Ok(ParsedLogCombined {
             parsed_logs,
-            encoding: self.encoded_log.orig_encoding.to_string()
+            encoding: self.encoded_log.orig_encoding.to_string(),
         })
     }
 }
@@ -139,7 +150,10 @@ impl Extractor for RipParserSingle {
     fn extract_release_info(&self) -> ReleaseInfo {
         let captures = RELEASE_INFO.captures(&self.log);
         match captures {
-            Some(captures) => ReleaseInfo::new(captures["artist"].trim().to_owned(), captures["title"].trim().to_owned()),
+            Some(captures) => ReleaseInfo::new(
+                captures["artist"].trim().to_owned(),
+                captures["title"].trim().to_owned(),
+            ),
             None => ReleaseInfo::default(),
         }
     }
@@ -166,21 +180,27 @@ impl Extractor for RipParserSingle {
     }
 
     fn extract_toc(&self) -> Result<Toc, CambiaError> {
-        let entries: Vec<TocEntry> = TOC.captures_iter(&self.log).filter_map(|captures| {
-            Some(TocEntry::new(
-                captures["track"].parse::<u32>().ok()?,
-                Time::from_mm_ss_ff(&captures["start"]).ok()?,
-                Time::from_mm_ss_ff(&captures["length"]).ok()?,
-                captures["start_sector"].parse::<u32>().ok()?,
-                captures["end_sector"].parse::<u32>().ok()?,
-            ))
-        }).collect();
+        let entries: Vec<TocEntry> = TOC
+            .captures_iter(&self.log)
+            .filter_map(|captures| {
+                Some(TocEntry::new(
+                    captures["track"].parse::<u32>().ok()?,
+                    Time::from_mm_ss_ff(&captures["start"]).ok()?,
+                    Time::from_mm_ss_ff(&captures["length"]).ok()?,
+                    captures["start_sector"].parse::<u32>().ok()?,
+                    captures["end_sector"].parse::<u32>().ok()?,
+                ))
+            })
+            .collect();
 
         Ok(Toc::new(TocRaw::new(entries)))
     }
 
     fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
-        self.tracks().iter().map(|track| track.parse_track()).collect()
+        self.tracks()
+            .iter()
+            .map(|track| track.parse_track())
+            .collect()
     }
 }
 
@@ -206,9 +226,11 @@ impl RipParserTrack {
 
     fn optional_match<T>(&self, regex: &Regex) -> Option<T>
     where
-        T: FromStr, {
+        T: FromStr,
+    {
         regex.captures(&self.raw).and_then(|val| {
-            val.name("value").and_then(|v| v.as_str().trim().parse::<T>().ok())
+            val.name("value")
+                .and_then(|v| v.as_str().trim().parse::<T>().ok())
         })
     }
 }
@@ -226,7 +248,11 @@ impl TrackExtractor for RipParserTrack {
 
     fn extract_filenames(&self) -> Vec<String> {
         let filename = self.string_match(&FILENAME);
-        if filename.is_empty() { Vec::new() } else { vec![filename] }
+        if filename.is_empty() {
+            Vec::new()
+        } else {
+            vec![filename]
+        }
     }
 
     fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
@@ -244,13 +270,21 @@ impl TrackExtractor for RipParserTrack {
         }
 
         let sign = low32(&sign);
-        let confidence = self.optional_match::<u32>(&AR_CONFIDENCE).map(|cm| AccurateRipConfidence::new(Some(cm), None, AccurateRipOffset::Same));
+        let confidence = self
+            .optional_match::<u32>(&AR_CONFIDENCE)
+            .map(|cm| AccurateRipConfidence::new(Some(cm), None, AccurateRipOffset::Same));
         let status = match self.string_match(&AR_FOUND).as_str() {
             "Yes" => AccurateRipStatus::Match,
             "" => AccurateRipStatus::NotFound,
             _ => AccurateRipStatus::Mismatch,
         };
 
-        Ok(vec![AccurateRipUnit::new(None, sign.clone(), sign, confidence, status)])
+        Ok(vec![AccurateRipUnit::new(
+            None,
+            sign.clone(),
+            sign,
+            confidence,
+            status,
+        )])
     }
 }

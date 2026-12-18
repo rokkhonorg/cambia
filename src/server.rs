@@ -1,22 +1,32 @@
-use std::{net::SocketAddr, ops::ControlFlow};
-use std::ops::RangeInclusive;
-use axum::{async_trait, body::{Body, Bytes}, extract::{
-    connect_info::ConnectInfo, ws::{Message, WebSocket, WebSocketUpgrade}, FromRequestParts, Query
-}, http::{header, StatusCode, Uri}, response::{IntoResponse, Response}, routing::{get, post}, Extension, Json, Router};
+use crate::util::save_rip_log;
+use crate::Args;
+use axum::{
+    async_trait,
+    body::{Body, Bytes},
+    extract::{
+        connect_info::ConnectInfo,
+        ws::{Message, WebSocket, WebSocketUpgrade},
+        FromRequestParts, Query,
+    },
+    http::{header, StatusCode, Uri},
+    response::{IntoResponse, Response},
+    routing::{get, post},
+    Extension, Json, Router,
+};
+use axum_client_ip::{InsecureClientIp, SecureClientIp, SecureClientIpSource};
 use axum_extra::{headers::UserAgent, TypedHeader};
 use axum_msgpack::MsgPackRaw;
-use rust_embed::RustEmbed;
-use serde::{Serialize, Deserialize};
-use tokio::net::TcpListener;
-use tower_http::{cors::CorsLayer, compression::CompressionLayer};
-use futures::{sink::SinkExt, stream::StreamExt};
-use tower_http::trace::{DefaultMakeSpan, TraceLayer};
-use axum_client_ip::{InsecureClientIp, SecureClientIp, SecureClientIpSource};
 use cambia_core::error::CambiaError;
 use cambia_core::handler::{parse_log_bytes, translate_log_bytes};
 use cambia_core::response::CambiaResponse;
-use crate::Args;
-use crate::util::save_rip_log;
+use futures::{sink::SinkExt, stream::StreamExt};
+use rust_embed::RustEmbed;
+use serde::{Deserialize, Serialize};
+use std::ops::RangeInclusive;
+use std::{net::SocketAddr, ops::ControlFlow};
+use tokio::net::TcpListener;
+use tower_http::trace::{DefaultMakeSpan, TraceLayer};
+use tower_http::{compression::CompressionLayer, cors::CorsLayer};
 
 static INDEX_HTML: &str = "index.html";
 
@@ -36,7 +46,7 @@ impl Format {
     {
         match self {
             Format::Json => Json(data).into_response(),
-            Format::MsgPack => MsgPackRaw(data).into_response()
+            Format::MsgPack => MsgPackRaw(data).into_response(),
         }
     }
 }
@@ -44,10 +54,14 @@ impl Format {
 #[async_trait]
 impl<S> FromRequestParts<S> for Format
 where
-    S: Send + Sync, {
+    S: Send + Sync,
+{
     type Rejection = std::convert::Infallible;
 
-    async fn from_request_parts(parts: &mut axum::http::request::Parts, state: &S) -> Result<Self, Self::Rejection> {
+    async fn from_request_parts(
+        parts: &mut axum::http::request::Parts,
+        state: &S,
+    ) -> Result<Self, Self::Rejection> {
         #[derive(Deserialize)]
         struct FormatQuery {
             fmt: String,
@@ -68,14 +82,12 @@ where
 
 // TODO: Check for security implications
 pub struct CambiaServer {
-    args: Args
+    args: Args,
 }
 
 impl CambiaServer {
     pub fn new(args: Args) -> Self {
-        Self{
-            args
-        }
+        Self { args }
     }
 
     fn init_app(self) -> Router {
@@ -85,30 +97,41 @@ impl CambiaServer {
             .layer(CorsLayer::permissive())
             .layer(CompressionLayer::new().gzip(true).no_br().no_zstd());
 
-        let multi_upload_ws = Router::new()
-            .route("/v1/upload_multi", get(Self::ws_handler));
+        let multi_upload_ws = Router::new().route("/v1/upload_multi", get(Self::ws_handler));
 
         Router::new()
             .fallback(Self::static_handler)
             .nest("/api", single_upload)
             .nest("/ws", multi_upload_ws)
             .layer(Extension(self.args))
-            .layer(TraceLayer::new_for_http().make_span_with(DefaultMakeSpan::default().include_headers(true)))
+            .layer(
+                TraceLayer::new_for_http()
+                    .make_span_with(DefaultMakeSpan::default().include_headers(true)),
+            )
             .layer(SecureClientIpSource::ConnectInfo.into_extension())
     }
 
-    async fn static_handler(uri: Uri, user_agent: Option<TypedHeader<UserAgent>>, insecure_ip: InsecureClientIp, secure_ip: SecureClientIp) -> impl IntoResponse {
+    async fn static_handler(
+        uri: Uri,
+        user_agent: Option<TypedHeader<UserAgent>>,
+        insecure_ip: InsecureClientIp,
+        secure_ip: SecureClientIp,
+    ) -> impl IntoResponse {
         let path = uri.path().trim_start_matches('/').to_string();
 
         // Avoid log spamming on asset requests
-        let extension = std::path::Path::new(&path).extension().and_then(std::ffi::OsStr::to_str);
+        let extension = std::path::Path::new(&path)
+            .extension()
+            .and_then(std::ffi::OsStr::to_str);
         if extension.is_none() {
             let user_agent = if let Some(TypedHeader(user_agent)) = user_agent {
                 user_agent.to_string()
             } else {
                 String::from("Unknown browser")
             };
-            tracing::info!("/{path} from UserAgent({user_agent}) | {insecure_ip:?} | {secure_ip:?}");
+            tracing::info!(
+                "/{path} from UserAgent({user_agent}) | {insecure_ip:?} | {secure_ip:?}"
+            );
         }
 
         if path.is_empty() || path == INDEX_HTML {
@@ -124,9 +147,7 @@ impl CambiaServer {
                     .body(Body::from(content.data))
                     .unwrap()
             }
-            None => {
-                Self::index_html().await.into_response()
-            }
+            None => Self::index_html().await.into_response(),
         }
     }
 
@@ -140,9 +161,7 @@ impl CambiaServer {
                     .body(body)
                     .unwrap()
             }
-            None => {
-                Self::not_found().await.into_response()
-            },
+            None => Self::not_found().await.into_response(),
         }
     }
 
@@ -203,7 +222,9 @@ impl CambiaServer {
                 if let Some(cf) = c {
                     tracing::trace!(
                         ">>> {} sent close with code {} and reason `{}`",
-                        who, cf.code, cf.reason
+                        who,
+                        cf.code,
+                        cf.reason
                     );
                 } else {
                     tracing::warn!(">>> {} somehow sent close message without CloseFrame", who);
@@ -237,12 +258,20 @@ impl CambiaServer {
         let port = self.args.port.clone();
 
         let app = self.init_app();
-        let listener = TcpListener::bind(format!("0.0.0.0:{}", port)).await.unwrap();
-
-        tracing::info!("Cambia server listening on http://localhost:{}", listener.local_addr().unwrap().port());
-        axum::serve(listener, app.into_make_service_with_connect_info::<SocketAddr>())
+        let listener = TcpListener::bind(format!("0.0.0.0:{}", port))
             .await
             .unwrap();
+
+        tracing::info!(
+            "Cambia server listening on http://localhost:{}",
+            listener.local_addr().unwrap().port()
+        );
+        axum::serve(
+            listener,
+            app.into_make_service_with_connect_info::<SocketAddr>(),
+        )
+        .await
+        .unwrap();
     }
 
     async fn upload_log(fmt: Format, bytes: Bytes) -> impl IntoResponse {
@@ -251,7 +280,7 @@ impl CambiaServer {
             Ok(parsed) => {
                 tracing::debug!("{}", serde_json::to_string(&parsed).unwrap());
                 (StatusCode::OK, fmt.render(parsed))
-            },
+            }
             Err(e) => (StatusCode::BAD_REQUEST, e.to_string().into_response()),
         }
     }
@@ -275,6 +304,10 @@ pub fn port_in_range(s: &str) -> Result<String, String> {
     if PORT_RANGE.contains(&port) {
         Ok(port.to_string())
     } else {
-        Err(format!("port not in range {}-{}", PORT_RANGE.start(), PORT_RANGE.end()))
+        Err(format!(
+            "port not in range {}-{}",
+            PORT_RANGE.start(),
+            PORT_RANGE.end()
+        ))
     }
 }

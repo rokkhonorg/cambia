@@ -232,118 +232,83 @@ pub static VENDOR_MAP: Map<&'static str, &'static [(&'static str, &'static Optio
     r#"YHO"# => &VND_YHO,
 };
 
-pub static VND_16X: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"16XDVDROM"#, &Some(738_i16))
-];
+pub static VND_16X: [(&'static str, &'static Option<i16>); 1] = [(r#"16XDVDROM"#, &Some(738_i16))];
 
-pub static VND_16X12: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"16X12DVDDUAL"#, &Some(91_i16))
-];
+pub static VND_16X12: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"16X12DVDDUAL"#, &Some(91_i16))];
 
-pub static VND_16X16: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"16X16DVDDUAL"#, &Some(91_i16))
-];
+pub static VND_16X16: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"16X16DVDDUAL"#, &Some(91_i16))];
 
-pub static VND_16X52X32X52COMBO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"16X52X32X52COMBO"#, &Some(738_i16))
-];
+pub static VND_16X52X32X52COMBO: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"16X52X32X52COMBO"#, &Some(738_i16))];
 
-pub static VND_16X8: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"16X8DVDDUAL"#, &Some(91_i16))
-];
+pub static VND_16X8: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"16X8DVDDUAL"#, &Some(91_i16))];
 
-pub static VND_24X: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"24XSATADVDRW"#, &Some(6_i16))
-];
+pub static VND_24X: [(&'static str, &'static Option<i16>); 1] = [(r#"24XSATADVDRW"#, &Some(6_i16))];
 
-pub static VND_24X10X40: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"24X10X40CDRW"#, &Some(97_i16))
-];
+pub static VND_24X10X40: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"24X10X40CDRW"#, &Some(97_i16))];
 
-pub static VND_32X12X48: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"32X12X48CDRW"#, &Some(97_i16))
-];
+pub static VND_32X12X48: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"32X12X48CDRW"#, &Some(97_i16))];
 
-pub static VND_36X: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"36XCDROM"#, &Some(12_i16))
-];
+pub static VND_36X: [(&'static str, &'static Option<i16>); 1] = [(r#"36XCDROM"#, &Some(12_i16))];
 
-pub static VND_40X: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"40XCDROM"#, &Some(12_i16))
-];
+pub static VND_40X: [(&'static str, &'static Option<i16>); 1] = [(r#"40XCDROM"#, &Some(12_i16))];
 
-pub static VND_40X12X48: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"40X12X48CDRW"#, &Some(97_i16))
-];
+pub static VND_40X12X48: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"40X12X48CDRW"#, &Some(97_i16))];
 
-pub static VND_48X12X50: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"48X12X50CDRW"#, &Some(97_i16))
-];
+pub static VND_48X12X50: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"48X12X50CDRW"#, &Some(97_i16))];
 
-pub static VND_52X: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"52XCDROM"#, &Some(12_i16))
-];
+pub static VND_52X: [(&'static str, &'static Option<i16>); 1] = [(r#"52XCDROM"#, &Some(12_i16))];
 
-pub static VND_52X24X52: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"52X24X52CDRW"#, &Some(97_i16))
-];
+pub static VND_52X24X52: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"52X24X52CDRW"#, &Some(97_i16))];
 
-pub static VND_52X32COMBO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"52X32COMBO"#, &Some(738_i16))
-];
+pub static VND_52X32COMBO: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"52X32COMBO"#, &Some(738_i16))];
 
-pub static VND_52X32X52: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"52X32X52CDRW"#, &Some(97_i16))
-];
+pub static VND_52X32X52: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"52X32X52CDRW"#, &Some(97_i16))];
 
-pub static VND_52X32XCOMBO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"52X32XCOMBO"#, &Some(738_i16))
-];
+pub static VND_52X32XCOMBO: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"52X32XCOMBO"#, &Some(738_i16))];
 
-pub static VND_52XATAPI: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"52XATAPICDROM"#, &Some(108_i16))
-];
+pub static VND_52XATAPI: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"52XATAPICDROM"#, &Some(108_i16))];
 
-pub static VND_54X: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"54XCDROM"#, &Some(12_i16))
-];
+pub static VND_54X: [(&'static str, &'static Option<i16>); 1] = [(r#"54XCDROM"#, &Some(12_i16))];
 
-pub static VND_56X: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"56XCDROM"#, &Some(12_i16))
-];
+pub static VND_56X: [(&'static str, &'static Option<i16>); 1] = [(r#"56XCDROM"#, &Some(12_i16))];
 
-pub static VND_900: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"90040XCDROMDRIVE"#, &Some(12_i16))
-];
+pub static VND_900: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"90040XCDROMDRIVE"#, &Some(12_i16))];
 
 pub static VND_ACER: [(&'static str, &'static Option<i16>); 2] = [
     (r#"ACERAXD002TYPEC30"#, &Some(6_i16)),
-    (r#"ACERDVDRWAXD001"#, &Some(6_i16))
+    (r#"ACERDVDRWAXD001"#, &Some(6_i16)),
 ];
 
-pub static VND_ACTIMA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"ACTIMACDRWCRW4012A"#, &Some(685_i16))
-];
+pub static VND_ACTIMA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"ACTIMACDRWCRW4012A"#, &Some(685_i16))];
 
-pub static VND_ADDONICS: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"ADDONICSUSB31SATABRID"#, &Some(6_i16))
-];
+pub static VND_ADDONICS: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"ADDONICSUSB31SATABRID"#, &Some(6_i16))];
 
-pub static VND_ADJ: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"ADJDVDRAM14200001"#, &Some(667_i16))
-];
+pub static VND_ADJ: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"ADJDVDRAM14200001"#, &Some(667_i16))];
 
-pub static VND_AIGO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"AIGOG100"#, &Some(667_i16))
-];
+pub static VND_AIGO: [(&'static str, &'static Option<i16>); 1] = [(r#"AIGOG100"#, &Some(667_i16))];
 
-pub static VND_ALERATEC: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"ALERATECDVDRW20A1H"#, &Some(6_i16))
-];
+pub static VND_ALERATEC: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"ALERATECDVDRW20A1H"#, &Some(6_i16))];
 
-pub static VND_ANQ: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"ANQC5ENKHER"#, &Some(116_i16))
-];
+pub static VND_ANQ: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"ANQC5ENKHER"#, &Some(116_i16))];
 
 pub static VND_AOPEN: [(&'static str, &'static Option<i16>); 38] = [
     (r#"AOPEN12XDVDROMAMH"#, &Some(691_i16)),
@@ -383,16 +348,14 @@ pub static VND_AOPEN: [(&'static str, &'static Option<i16>); 38] = [
     (r#"AOPENDVD9632"#, &Some(691_i16)),
     (r#"AOPENDVDRWISU8424E"#, &Some(1292_i16)),
     (r#"AOPENDVDRWISU8484G"#, &Some(1292_i16)),
-    (r#"AOPENDVRW2412PRO"#, &Some(120_i16))
+    (r#"AOPENDVRW2412PRO"#, &Some(120_i16)),
 ];
 
-pub static VND_ARCHOS: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"ARCHOSMINICDRWXS8432"#, &Some(-436_i16))
-];
+pub static VND_ARCHOS: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"ARCHOSMINICDRWXS8432"#, &Some(-436_i16))];
 
-pub static VND_ARK: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"ARKCDDVDVD8A"#, &Some(48_i16))
-];
+pub static VND_ARK: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"ARKCDDVDVD8A"#, &Some(48_i16))];
 
 pub static VND_ARTEC: [(&'static str, &'static Option<i16>); 9] = [
     (r#"ARTECBKM52X16"#, &Some(6_i16)),
@@ -403,12 +366,11 @@ pub static VND_ARTEC: [(&'static str, &'static Option<i16>); 9] = [
     (r#"ARTECWRR52X"#, &Some(97_i16)),
     (r#"ARTECWRR52Z"#, &Some(97_i16)),
     (r#"ARTECWSM52X"#, &Some(6_i16)),
-    (r#"ARTECWSMYG52"#, &Some(12_i16))
+    (r#"ARTECWSMYG52"#, &Some(12_i16)),
 ];
 
-pub static VND_ASMEDIA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"ASMEDIAASM105X"#, &Some(6_i16))
-];
+pub static VND_ASMEDIA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"ASMEDIAASM105X"#, &Some(6_i16))];
 
 pub static VND_ASUS: [(&'static str, &'static Option<i16>); 172] = [
     (r#"ASUS"#, &Some(6_i16)),
@@ -582,7 +544,7 @@ pub static VND_ASUS: [(&'static str, &'static Option<i16>); 172] = [
     (r#"ASUSSDRWS1"#, &Some(6_i16)),
     (r#"ASUSSH224DB"#, &Some(6_i16)),
     (r#"ASUSSH224FB"#, &Some(6_i16)),
-    (r#"ASUSVARIDRIVE"#, &Some(103_i16))
+    (r#"ASUSVARIDRIVE"#, &Some(103_i16)),
 ];
 
 pub static VND_ATA: [(&'static str, &'static Option<i16>); 12] = [
@@ -597,7 +559,7 @@ pub static VND_ATA: [(&'static str, &'static Option<i16>); 12] = [
     (r#"ATAPIONEERBDRW"#, &Some(667_i16)),
     (r#"ATAPIONEERBDRWB"#, &Some(667_i16)),
     (r#"ATAPIONEERDVDRW"#, &Some(6_i16)),
-    (r#"ATAPLEXTORBDRPX"#, &Some(6_i16))
+    (r#"ATAPLEXTORBDRPX"#, &Some(6_i16)),
 ];
 
 pub static VND_ATAPI: [(&'static str, &'static Option<i16>); 255] = [
@@ -855,44 +817,39 @@ pub static VND_ATAPI: [(&'static str, &'static Option<i16>); 255] = [
     (r#"ATAPIIHES2082"#, &Some(6_i16)),
     (r#"ATAPIIHES2123"#, &Some(702_i16)),
     (r#"ATAPIIHES3123"#, &Some(702_i16)),
-    (r#"ATAPIIHOS104"#, &Some(696_i16))
+    (r#"ATAPIIHOS104"#, &Some(696_i16)),
 ];
 
 pub static VND_ATAPICD: [(&'static str, &'static Option<i16>); 3] = [
     (r#"ATAPICDROMDRIVE48MAX"#, &Some(691_i16)),
     (r#"ATAPICDROMDRIVE50MAX"#, &Some(12_i16)),
-    (r#"ATAPICDROMDRIVE56MAX"#, &Some(12_i16))
+    (r#"ATAPICDROMDRIVE56MAX"#, &Some(12_i16)),
 ];
 
-pub static VND_BAFAHY: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"BAFAHY56ROHQBO5M"#, &Some(0_i16))
-];
+pub static VND_BAFAHY: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"BAFAHY56ROHQBO5M"#, &Some(0_i16))];
 
 pub static VND_BCD: [(&'static str, &'static Option<i16>); 2] = [
     (r#"BCD32XHCDROM"#, &Some(12_i16)),
-    (r#"BCD44XHCDROM"#, &Some(12_i16))
+    (r#"BCD44XHCDROM"#, &Some(12_i16)),
 ];
 
-pub static VND_BCD24XHM: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"BCD24XHMCDROM"#, &Some(-1164_i16))
-];
+pub static VND_BCD24XHM: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"BCD24XHMCDROM"#, &Some(-1164_i16))];
 
-pub static VND_BDC26SSA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"BDC26SSA"#, &Some(6_i16))
-];
+pub static VND_BDC26SSA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"BDC26SSA"#, &Some(6_i16))];
 
-pub static VND_BDCOMBOT01: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"BDCOMBOT01"#, &Some(6_i16))
-];
+pub static VND_BDCOMBOT01: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"BDCOMBOT01"#, &Some(6_i16))];
 
 pub static VND_BDROM: [(&'static str, &'static Option<i16>); 2] = [
     (r#"BDROM4X12X32X"#, &Some(6_i16)),
-    (r#"BDROMBP002"#, &Some(702_i16))
+    (r#"BDROMBP002"#, &Some(702_i16)),
 ];
 
-pub static VND_BDROM400: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"BDROM400"#, &Some(618_i16))
-];
+pub static VND_BDROM400: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"BDROM400"#, &Some(618_i16))];
 
 pub static VND_BENQ: [(&'static str, &'static Option<i16>); 40] = [
     (r#"BENQBDROMBR1000"#, &Some(6_i16)),
@@ -934,20 +891,17 @@ pub static VND_BENQ: [(&'static str, &'static Option<i16>); 40] = [
     (r#"BENQDVDROMJOYBEE610"#, &Some(691_i16)),
     (r#"BENQSDVDLD2000"#, &Some(6_i16)),
     (r#"BENQSDVDTW400S"#, &Some(6_i16)),
-    (r#"BENQSLIMDDSW200D"#, &Some(618_i16))
+    (r#"BENQSLIMDDSW200D"#, &Some(618_i16)),
 ];
 
-pub static VND_BERQZUR: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"BERQZURHIVC5UZ8HUV"#, &Some(0_i16))
-];
+pub static VND_BERQZUR: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"BERQZURHIVC5UZ8HUV"#, &Some(0_i16))];
 
-pub static VND_BGRIBGP: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"BGRIBGPTQBWXIVS"#, &Some(48_i16))
-];
+pub static VND_BGRIBGP: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"BGRIBGPTQBWXIVS"#, &Some(48_i16))];
 
-pub static VND_BPNKM52X16: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"BPNKM52X16"#, &Some(6_i16))
-];
+pub static VND_BPNKM52X16: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"BPNKM52X16"#, &Some(6_i16))];
 
 pub static VND_BTC: [(&'static str, &'static Option<i16>); 8] = [
     (r#"BTCBCE1610IM"#, &Some(12_i16)),
@@ -957,21 +911,17 @@ pub static VND_BTC: [(&'static str, &'static Option<i16>); 8] = [
     (r#"BTCBCE4816IM"#, &Some(12_i16)),
     (r#"BTCBCO4016IM"#, &Some(6_i16)),
     (r#"BTCBDV316E"#, &Some(0_i16)),
-    (r#"BTCCDROMF523E"#, &Some(12_i16))
+    (r#"BTCCDROMF523E"#, &Some(12_i16)),
 ];
 
 pub static VND_BUFFALO: [(&'static str, &'static Option<i16>); 2] = [
     (r#"BUFFALOBUFFALOOPTICAL"#, &Some(6_i16)),
-    (r#"BUFFALOOPTICALDRIVE"#, &Some(6_i16))
+    (r#"BUFFALOOPTICALDRIVE"#, &Some(6_i16)),
 ];
 
-pub static VND_CB5216A: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CB5216A"#, &Some(6_i16))
-];
+pub static VND_CB5216A: [(&'static str, &'static Option<i16>); 1] = [(r#"CB5216A"#, &Some(6_i16))];
 
-pub static VND_CD956B: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CD956B"#, &Some(12_i16))
-];
+pub static VND_CD956B: [(&'static str, &'static Option<i16>); 1] = [(r#"CD956B"#, &Some(12_i16))];
 
 pub static VND_CDROM: [(&'static str, &'static Option<i16>); 10] = [
     (r#"CDROM52XB0"#, &Some(12_i16)),
@@ -983,7 +933,7 @@ pub static VND_CDROM: [(&'static str, &'static Option<i16>); 10] = [
     (r#"CDROMDRIVEF5E"#, &Some(12_i16)),
     (r#"CDROMDRIVEG6D"#, &Some(12_i16)),
     (r#"CDROMF565E"#, &Some(12_i16)),
-    (r#"CDROMGOC5200E"#, &Some(12_i16))
+    (r#"CDROMGOC5200E"#, &Some(12_i16)),
 ];
 
 pub static VND_CDRRW: [(&'static str, &'static Option<i16>); 11] = [
@@ -997,7 +947,7 @@ pub static VND_CDRRW: [(&'static str, &'static Option<i16>); 11] = [
     (r#"CDRRWRW7083A"#, &Some(97_i16)),
     (r#"CDRRWRW7120A"#, &Some(97_i16)),
     (r#"CDRRWRW7200A"#, &Some(97_i16)),
-    (r#"CDRRWRW8080A"#, &Some(685_i16))
+    (r#"CDRRWRW8080A"#, &Some(685_i16)),
 ];
 
 pub static VND_CDRW: [(&'static str, &'static Option<i16>); 16] = [
@@ -1016,12 +966,10 @@ pub static VND_CDRW: [(&'static str, &'static Option<i16>); 16] = [
     (r#"CDRWCXR3X40"#, &Some(6_i16)),
     (r#"CDRWDXECDRW100"#, &Some(6_i16)),
     (r#"CDRWGOR5232B"#, &Some(6_i16)),
-    (r#"CDRWUSB5232"#, &Some(6_i16))
+    (r#"CDRWUSB5232"#, &Some(6_i16)),
 ];
 
-pub static VND_CDS520B: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CDS520B"#, &Some(6_i16))
-];
+pub static VND_CDS520B: [(&'static str, &'static Option<i16>); 1] = [(r#"CDS520B"#, &Some(6_i16))];
 
 pub static VND_CDWRITER: [(&'static str, &'static Option<i16>); 6] = [
     (r#"CDWRITERIDE1610"#, &Some(12_i16)),
@@ -1029,28 +977,24 @@ pub static VND_CDWRITER: [(&'static str, &'static Option<i16>); 6] = [
     (r#"CDWRITERIDE3212"#, &Some(12_i16)),
     (r#"CDWRITERIDE4816"#, &Some(12_i16)),
     (r#"CDWRITERIDE5224"#, &Some(6_i16)),
-    (r#"CDWRITERIDE5232"#, &Some(6_i16))
+    (r#"CDWRITERIDE5232"#, &Some(6_i16)),
 ];
 
-pub static VND_CENDYNE: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CENDYNE522452AU"#, &Some(6_i16))
-];
+pub static VND_CENDYNE: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"CENDYNE522452AU"#, &Some(6_i16))];
 
-pub static VND_CENDYNE_: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CENDYNE_481648AX"#, &Some(733_i16))
-];
+pub static VND_CENDYNE_: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"CENDYNE_481648AX"#, &Some(733_i16))];
 
-pub static VND_CFYTEDW: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CFYTEDWSDYVCL6J8T"#, &Some(667_i16))
-];
+pub static VND_CFYTEDW: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"CFYTEDWSDYVCL6J8T"#, &Some(667_i16))];
 
-pub static VND_CNTXCORP: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CNTXCORPCDVDROM"#, &Some(6_i16))
-];
+pub static VND_CNTXCORP: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"CNTXCORPCDVDROM"#, &Some(6_i16))];
 
 pub static VND_COMBI: [(&'static str, &'static Option<i16>); 2] = [
     (r#"COMBIRW16X10DVD"#, &Some(692_i16)),
-    (r#"COMBIRW32DVD"#, &Some(692_i16))
+    (r#"COMBIRW32DVD"#, &Some(692_i16)),
 ];
 
 pub static VND_COMBO: [(&'static str, &'static Option<i16>); 11] = [
@@ -1064,21 +1008,19 @@ pub static VND_COMBO: [(&'static str, &'static Option<i16>); 11] = [
     (r#"COMBOIDE4816CO"#, &Some(6_i16)),
     (r#"COMBOIDE5216CO"#, &Some(6_i16)),
     (r#"COMBOIDE5232CO"#, &Some(6_i16)),
-    (r#"COMBOUSB5232"#, &Some(6_i16))
+    (r#"COMBOUSB5232"#, &Some(6_i16)),
 ];
 
-pub static VND_COMBO52X16: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"COMBO52X16"#, &Some(6_i16))
-];
+pub static VND_COMBO52X16: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"COMBO52X16"#, &Some(6_i16))];
 
-pub static VND_COMBO52X16C: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"COMBO52X16C"#, &Some(6_i16))
-];
+pub static VND_COMBO52X16C: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"COMBO52X16C"#, &Some(6_i16))];
 
 pub static VND_COMPAL: [(&'static str, &'static Option<i16>); 3] = [
     (r#"COMPALTSB24H1DVDCDRW"#, &Some(6_i16)),
     (r#"COMPALTSB24H2DVDCDRW"#, &Some(6_i16)),
-    (r#"COMPALTSD80Y1DVDRW"#, &Some(691_i16))
+    (r#"COMPALTSD80Y1DVDRW"#, &Some(691_i16)),
 ];
 
 pub static VND_COMPAQ: [(&'static str, &'static Option<i16>); 45] = [
@@ -1126,12 +1068,11 @@ pub static VND_COMPAQ: [(&'static str, &'static Option<i16>); 45] = [
     (r#"COMPAQDVDROMSR8587"#, &Some(103_i16)),
     (r#"COMPAQSC140S"#, &Some(600_i16)),
     (r#"COMPAQSC148F"#, &Some(600_i16)),
-    (r#"COMPAQXM6402B"#, &Some(94_i16))
+    (r#"COMPAQXM6402B"#, &Some(94_i16)),
 ];
 
-pub static VND_CQ5252PRO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CQ5252PRO"#, &Some(97_i16))
-];
+pub static VND_CQ5252PRO: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"CQ5252PRO"#, &Some(97_i16))];
 
 pub static VND_CREATIVE: [(&'static str, &'static Option<i16>); 33] = [
     (r#"CREATIVECD4020EST980828"#, &Some(679_i16)),
@@ -1166,20 +1107,17 @@ pub static VND_CREATIVE: [(&'static str, &'static Option<i16>); 33] = [
     (r#"CREATIVEDVDROMDVD1610E"#, &Some(594_i16)),
     (r#"CREATIVEDVDROMDVD6240E"#, &Some(564_i16)),
     (r#"CREATIVEDVDRWDR1620E"#, &Some(12_i16)),
-    (r#"CREATIVEIRCD5222EB"#, &Some(12_i16))
+    (r#"CREATIVEIRCD5222EB"#, &Some(12_i16)),
 ];
 
-pub static VND_CRW5224A: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CRW5224A"#, &Some(6_i16))
-];
+pub static VND_CRW5224A: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"CRW5224A"#, &Some(6_i16))];
 
-pub static VND_CRW5232AS: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CRW5232AS"#, &Some(-582_i16))
-];
+pub static VND_CRW5232AS: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"CRW5232AS"#, &Some(-582_i16))];
 
-pub static VND_CRW9624: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"CRW9624"#, &Some(685_i16))
-];
+pub static VND_CRW9624: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"CRW9624"#, &Some(685_i16))];
 
 pub static VND_CYBERDRV: [(&'static str, &'static Option<i16>); 9] = [
     (r#"CYBERDRVCB511DCOMBO"#, &Some(6_i16)),
@@ -1190,77 +1128,66 @@ pub static VND_CYBERDRV: [(&'static str, &'static Option<i16>); 9] = [
     (r#"CYBERDRVCW078DCDRRW"#, &Some(733_i16)),
     (r#"CYBERDRVCW088DCDRRW"#, &Some(733_i16)),
     (r#"CYBERDRVCW089DCDRRW"#, &Some(6_i16)),
-    (r#"CYBERDRVCW099DCDRRW"#, &Some(6_i16))
+    (r#"CYBERDRVCW099DCDRRW"#, &Some(6_i16)),
 ];
 
-pub static VND_DAEWOO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DAEWOOCDRWRW5224"#, &Some(97_i16))
-];
+pub static VND_DAEWOO: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DAEWOOCDRWRW5224"#, &Some(97_i16))];
 
 pub static VND_DAVILON: [(&'static str, &'static Option<i16>); 2] = [
     (r#"DAVILONDVDROMLV1015"#, &Some(0_i16)),
-    (r#"DAVILONLV1015"#, &Some(0_i16))
+    (r#"DAVILONLV1015"#, &Some(0_i16)),
 ];
 
 pub static VND_DELL: [(&'static str, &'static Option<i16>); 3] = [
     (r#"DELLDVDRWDW316"#, &Some(6_i16)),
     (r#"DELLDVDRWDW514"#, &Some(103_i16)),
-    (r#"DELLDW316"#, &Some(6_i16))
+    (r#"DELLDW316"#, &Some(6_i16)),
 ];
 
-pub static VND_DELTA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DELTAOIPSD2400ABM"#, &Some(12_i16))
-];
+pub static VND_DELTA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DELTAOIPSD2400ABM"#, &Some(12_i16))];
 
-pub static VND_DESAY: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DESAYDESAY_7620_01"#, &Some(695_i16))
-];
+pub static VND_DESAY: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DESAYDESAY_7620_01"#, &Some(695_i16))];
 
 pub static VND_DEXPRESO: [(&'static str, &'static Option<i16>); 2] = [
     (r#"DEXPRESODVDRW"#, &Some(6_i16)),
-    (r#"DEXPRESODVDRWD20A1P"#, &Some(6_i16))
+    (r#"DEXPRESODVDRWD20A1P"#, &Some(6_i16)),
 ];
 
-pub static VND_DIGISTOR: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DIGISTORDV28SA"#, &Some(48_i16))
-];
+pub static VND_DIGISTOR: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DIGISTORDV28SA"#, &Some(48_i16))];
 
-pub static VND_DISCSOFT: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DISCSOFTVIRTUALWRITABLE"#, &Some(6_i16))
-];
+pub static VND_DISCSOFT: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DISCSOFTVIRTUALWRITABLE"#, &Some(6_i16))];
 
 pub static VND_DM126D: [(&'static str, &'static Option<i16>); 2] = [
     (r#"DM126DDVDROM010228"#, &Some(564_i16)),
-    (r#"DM126DDVDROM011127"#, &Some(564_i16))
+    (r#"DM126DDVDROM011127"#, &Some(564_i16)),
 ];
 
-pub static VND_DM166D: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DM166DDVDROM"#, &Some(564_i16))
-];
+pub static VND_DM166D: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DM166DDVDROM"#, &Some(564_i16))];
 
-pub static VND_DQ1724I: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DQ1724IBWY124C"#, &Some(102_i16))
-];
+pub static VND_DQ1724I: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DQ1724IBWY124C"#, &Some(102_i16))];
 
-pub static VND_DRIDE1648: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DRIDE1648"#, &Some(594_i16))
-];
+pub static VND_DRIDE1648: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DRIDE1648"#, &Some(594_i16))];
 
-pub static VND_DRW1608P: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DRW1608P"#, &Some(48_i16))
-];
+pub static VND_DRW1608P: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DRW1608P"#, &Some(48_i16))];
 
-pub static VND_DRW1608P2: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DRW1608P2"#, &Some(48_i16))
-];
+pub static VND_DRW1608P2: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DRW1608P2"#, &Some(48_i16))];
 
-pub static VND_DRW1608P2S: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DRW1608P2S"#, &Some(48_i16))
-];
+pub static VND_DRW1608P2S: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DRW1608P2S"#, &Some(48_i16))];
 
 pub static VND_DRW24B1ST: [(&'static str, &'static Option<i16>); 2] = [
     (r#"DRW24B1STA"#, &Some(6_i16)),
-    (r#"DRW24B1STC"#, &Some(6_i16))
+    (r#"DRW24B1STC"#, &Some(6_i16)),
 ];
 
 pub static VND_DVD: [(&'static str, &'static Option<i16>); 9] = [
@@ -1272,7 +1199,7 @@ pub static VND_DVD: [(&'static str, &'static Option<i16>); 9] = [
     (r#"DVDRW"#, &Some(6_i16)),
     (r#"DVDRWDVRMCC"#, &Some(48_i16)),
     (r#"DVDRWTP2"#, &Some(6_i16)),
-    (r#"DVDWRITER1260V"#, &Some(6_i16))
+    (r#"DVDWRITER1260V"#, &Some(6_i16)),
 ];
 
 pub static VND_DVD16X: [(&'static str, &'static Option<i16>); 7] = [
@@ -1282,24 +1209,21 @@ pub static VND_DVD16X: [(&'static str, &'static Option<i16>); 7] = [
     (r#"DVD16XDVDROMBDV316C"#, &Some(12_i16)),
     (r#"DVD16XDVDROMBDV316E"#, &Some(12_i16)),
     (r#"DVD16XDVDROMBDV316G"#, &Some(6_i16)),
-    (r#"DVD16XOEM316B"#, &Some(594_i16))
+    (r#"DVD16XOEM316B"#, &Some(594_i16)),
 ];
 
-pub static VND_DVDCDRW: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DVDCDRWRW9120"#, &Some(690_i16))
-];
+pub static VND_DVDCDRW: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DVDCDRWRW9120"#, &Some(690_i16))];
 
-pub static VND_DVDE616A: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DVDE616A"#, &Some(6_i16))
-];
+pub static VND_DVDE616A: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DVDE616A"#, &Some(6_i16))];
 
-pub static VND_DVDE616P2: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DVDE616P2"#, &Some(738_i16))
-];
+pub static VND_DVDE616P2: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DVDE616P2"#, &Some(738_i16))];
 
 pub static VND_DVDR: [(&'static str, &'static Option<i16>); 2] = [
     (r#"DVDRPX891SA"#, &Some(6_i16)),
-    (r#"DVDRPXL890UE"#, &Some(6_i16))
+    (r#"DVDRPXL890UE"#, &Some(6_i16)),
 ];
 
 pub static VND_DVDROM: [(&'static str, &'static Option<i16>); 12] = [
@@ -1314,12 +1238,12 @@ pub static VND_DVDROM: [(&'static str, &'static Option<i16>); 12] = [
     (r#"DVDROMGOD1600D"#, &Some(12_i16)),
     (r#"DVDROMLTD16X5H"#, &Some(12_i16)),
     (r#"DVDROMPATA16X48X"#, &Some(6_i16)),
-    (r#"DVDROMSATA18X"#, &Some(6_i16))
+    (r#"DVDROMSATA18X"#, &Some(6_i16)),
 ];
 
 pub static VND_DVDRRW: [(&'static str, &'static Option<i16>); 2] = [
     (r#"DVDRRWDX082D"#, &Some(1292_i16)),
-    (r#"DVDRRWDX162DA"#, &Some(618_i16))
+    (r#"DVDRRWDX162DA"#, &Some(618_i16)),
 ];
 
 pub static VND_DVDRW: [(&'static str, &'static Option<i16>); 43] = [
@@ -1365,20 +1289,16 @@ pub static VND_DVDRW: [(&'static str, &'static Option<i16>); 43] = [
     (r#"DVDRWUSB1008UI"#, &Some(12_i16)),
     (r#"DVDRWUSB1108"#, &Some(12_i16)),
     (r#"DVDRWUSB16X"#, &Some(12_i16)),
-    (r#"DVDRWUSBH16X"#, &Some(6_i16))
+    (r#"DVDRWUSBH16X"#, &Some(6_i16)),
 ];
 
-pub static VND_DVSKOREA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DVSKOREADVSLDRDRL200"#, &Some(102_i16))
-];
+pub static VND_DVSKOREA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DVSKOREADVSLDRDRL200"#, &Some(102_i16))];
 
-pub static VND_DYNABOOK: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"DYNABOOKPS0048UA1DVD"#, &Some(6_i16))
-];
+pub static VND_DYNABOOK: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"DYNABOOKPS0048UA1DVD"#, &Some(6_i16))];
 
-pub static VND_EELEI: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"EELEICOMBO"#, &Some(6_i16))
-];
+pub static VND_EELEI: [(&'static str, &'static Option<i16>); 1] = [(r#"EELEICOMBO"#, &Some(6_i16))];
 
 pub static VND_EIDE: [(&'static str, &'static Option<i16>); 23] = [
     (r#"EIDECD950EAKU"#, &Some(680_i16)),
@@ -1403,31 +1323,28 @@ pub static VND_EIDE: [(&'static str, &'static Option<i16>); 23] = [
     (r#"EIDECDROM56XL"#, &Some(682_i16)),
     (r#"EIDECDROMCR856E"#, &Some(12_i16)),
     (r#"EIDECDROMMAX54X"#, &Some(12_i16)),
-    (r#"EIDEDVDROMDVD8210"#, &Some(594_i16))
+    (r#"EIDEDVDROMDVD8210"#, &Some(594_i16)),
 ];
 
-pub static VND_EPO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"EPOCR844S"#, &Some(12_i16))
-];
+pub static VND_EPO: [(&'static str, &'static Option<i16>); 1] = [(r#"EPOCR844S"#, &Some(12_i16))];
 
 pub static VND_ESATA: [(&'static str, &'static Option<i16>); 2] = [
     (r#"ESATACDDVDWSHS202N"#, &Some(6_i16)),
-    (r#"ESATADVDRAMGSAH55L"#, &Some(102_i16))
+    (r#"ESATADVDRAMGSAH55L"#, &Some(102_i16)),
 ];
 
-pub static VND_EXTERNAL: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"EXTERNALTOPLOADBDROM"#, &Some(696_i16))
-];
+pub static VND_EXTERNAL: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"EXTERNALTOPLOADBDROM"#, &Some(696_i16))];
 
 pub static VND_EZDISK: [(&'static str, &'static Option<i16>); 2] = [
     (r#"EZDISKEZ360"#, &Some(6_i16)),
-    (r#"EZDISKEZ360DVDBURNER"#, &Some(102_i16))
+    (r#"EZDISKEZ360DVDBURNER"#, &Some(102_i16)),
 ];
 
 pub static VND_FREECOM: [(&'static str, &'static Option<i16>); 3] = [
     (r#"FREECOMCDRW52J"#, &Some(6_i16)),
     (r#"FREECOMDVDRW"#, &Some(6_i16)),
-    (r#"FREECOMDVDRW8J9"#, &Some(12_i16))
+    (r#"FREECOMDVDRW8J9"#, &Some(12_i16)),
 ];
 
 pub static VND_FREECOM_: [(&'static str, &'static Option<i16>); 32] = [
@@ -1462,12 +1379,11 @@ pub static VND_FREECOM_: [(&'static str, &'static Option<i16>); 32] = [
     (r#"FREECOM_DVDRW4B"#, &Some(48_i16)),
     (r#"FREECOM_DVDRW8B9"#, &Some(48_i16)),
     (r#"FREECOM_DVDRW8J"#, &Some(12_i16)),
-    (r#"FREECOM_DVDRW8J1"#, &Some(12_i16))
+    (r#"FREECOM_DVDRW8J1"#, &Some(12_i16)),
 ];
 
-pub static VND_FUJITSU: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"FUJITSUDVD"#, &Some(48_i16))
-];
+pub static VND_FUJITSU: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"FUJITSUDVD"#, &Some(48_i16))];
 
 pub static VND_GENERIC: [(&'static str, &'static Option<i16>); 27] = [
     (r#"GENERICCDRCB02"#, &Some(690_i16)),
@@ -1496,16 +1412,13 @@ pub static VND_GENERIC: [(&'static str, &'static Option<i16>); 27] = [
     (r#"GENERICFREECOM16B"#, &Some(685_i16)),
     (r#"GENERICFREECOM24B"#, &Some(685_i16)),
     (r#"GENERICFREECOM32A"#, &Some(688_i16)),
-    (r#"GENERICFREECOM40B1"#, &Some(685_i16))
+    (r#"GENERICFREECOM40B1"#, &Some(685_i16)),
 ];
 
-pub static VND_GENERIC_: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"GENERIC_DVDROM"#, &Some(0_i16))
-];
+pub static VND_GENERIC_: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"GENERIC_DVDROM"#, &Some(0_i16))];
 
-pub static VND_GFO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"GFO2VS1EJW"#, &Some(12_i16))
-];
+pub static VND_GFO: [(&'static str, &'static Option<i16>); 1] = [(r#"GFO2VS1EJW"#, &Some(12_i16))];
 
 pub static VND_GIGABYTE: [(&'static str, &'static Option<i16>); 12] = [
     (r#"GIGABYTEGOB5232A"#, &Some(6_i16)),
@@ -1519,7 +1432,7 @@ pub static VND_GIGABYTE: [(&'static str, &'static Option<i16>); 12] = [
     (r#"GIGABYTEGOW1623A"#, &Some(6_i16)),
     (r#"GIGABYTEGOW20MA"#, &Some(6_i16)),
     (r#"GIGABYTEGOW20MB"#, &Some(6_i16)),
-    (r#"GIGABYTEGOW20SC"#, &Some(6_i16))
+    (r#"GIGABYTEGOW20SC"#, &Some(6_i16)),
 ];
 
 pub static VND_GOLDSTAR: [(&'static str, &'static Option<i16>); 5] = [
@@ -1527,12 +1440,11 @@ pub static VND_GOLDSTAR: [(&'static str, &'static Option<i16>); 5] = [
     (r#"GOLDSTARCDROMCRD8482B"#, &Some(-24_i16)),
     (r#"GOLDSTARCDROMCRN8243B"#, &Some(-24_i16)),
     (r#"GOLDSTARCDRWCED8080B"#, &Some(86_i16)),
-    (r#"GOLDSTARCDRWCED8120B"#, &Some(685_i16))
+    (r#"GOLDSTARCDRWCED8120B"#, &Some(685_i16)),
 ];
 
-pub static VND_HIGH: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"HIGHSPEEDCDROM"#, &Some(600_i16))
-];
+pub static VND_HIGH: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"HIGHSPEEDCDROM"#, &Some(600_i16))];
 
 pub static VND_HITACHI: [(&'static str, &'static Option<i16>); 12] = [
     (r#"HITACHICDR8335"#, &Some(1272_i16)),
@@ -1546,24 +1458,19 @@ pub static VND_HITACHI: [(&'static str, &'static Option<i16>); 12] = [
     (r#"HITACHIDVDROMGD8000"#, &Some(667_i16)),
     (r#"HITACHIDVDROMGDS200"#, &Some(667_i16)),
     (r#"HITACHIDVDROMGDS250"#, &Some(667_i16)),
-    (r#"HITACHIDVDROMGDSS20"#, &Some(667_i16))
+    (r#"HITACHIDVDROMGDSS20"#, &Some(667_i16)),
 ];
 
-pub static VND_HL: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"HLBP55EB40"#, &Some(103_i16))
-];
+pub static VND_HL: [(&'static str, &'static Option<i16>); 1] = [(r#"HLBP55EB40"#, &Some(103_i16))];
 
-pub static VND_HLDPST: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"HLDPSTRWDRDGCCM10J"#, &Some(102_i16))
-];
+pub static VND_HLDPST: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"HLDPSTRWDRDGCCM10J"#, &Some(102_i16))];
 
-pub static VND_HLDS: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"HLDSINCEXTERNALDVDWRI"#, &Some(6_i16))
-];
+pub static VND_HLDS: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"HLDSINCEXTERNALDVDWRI"#, &Some(6_i16))];
 
-pub static VND_HLDT: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"HLDTDVDRAMGT20L"#, &Some(667_i16))
-];
+pub static VND_HLDT: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"HLDTDVDRAMGT20L"#, &Some(667_i16))];
 
 pub static VND_HP: [(&'static str, &'static Option<i16>); 349] = [
     (r#"HPBDBDH8B2LH"#, &Some(6_i16)),
@@ -1914,12 +1821,12 @@ pub static VND_HP: [(&'static str, &'static Option<i16>); 349] = [
     (r#"HPPLDSDVDROMDS8RESH"#, &Some(6_i16)),
     (r#"HPPLDSDVDRWDU8A"#, &Some(6_i16)),
     (r#"HPPLDSDVDRWDU8AESH"#, &Some(6_i16)),
-    (r#"HPTSSTDVDRWSU208HB"#, &Some(6_i16))
+    (r#"HPTSSTDVDRWSU208HB"#, &Some(6_i16)),
 ];
 
 pub static VND_HPE: [(&'static str, &'static Option<i16>); 2] = [
     (r#"HPEDVDRWGP70N"#, &Some(6_i16)),
-    (r#"HPEDVDRWSU208HB"#, &Some(6_i16))
+    (r#"HPEDVDRWSU208HB"#, &Some(6_i16)),
 ];
 
 pub static VND_IBM: [(&'static str, &'static Option<i16>); 15] = [
@@ -1937,7 +1844,7 @@ pub static VND_IBM: [(&'static str, &'static Option<i16>); 15] = [
     (r#"IBMSATADEVICE81Y3677"#, &Some(102_i16)),
     (r#"IBMSATADEVICE81Y3682"#, &Some(102_i16)),
     (r#"IBMUSB2MULTIBURNER"#, &Some(102_i16)),
-    (r#"IBMUSBCDROM"#, &Some(678_i16))
+    (r#"IBMUSBCDROM"#, &Some(678_i16)),
 ];
 
 pub static VND_IDECD: [(&'static str, &'static Option<i16>); 9] = [
@@ -1949,7 +1856,7 @@ pub static VND_IDECD: [(&'static str, &'static Option<i16>); 9] = [
     (r#"IDECDRRW16X12A"#, &Some(733_i16)),
     (r#"IDECDRRW48XC"#, &Some(738_i16)),
     (r#"IDECDRRW4X4X32"#, &Some(-436_i16)),
-    (r#"IDECDRRW8X4X32"#, &Some(-436_i16))
+    (r#"IDECDRRW8X4X32"#, &Some(-436_i16)),
 ];
 
 pub static VND_IDEDVD: [(&'static str, &'static Option<i16>); 7] = [
@@ -1959,12 +1866,10 @@ pub static VND_IDEDVD: [(&'static str, &'static Option<i16>); 7] = [
     (r#"IDEDVDDVDRW8651"#, &Some(618_i16)),
     (r#"IDEDVDDVDRW8801"#, &Some(618_i16)),
     (r#"IDEDVDROM16X"#, &Some(691_i16)),
-    (r#"IDEDVDROM6116"#, &Some(691_i16))
+    (r#"IDEDVDROM6116"#, &Some(691_i16)),
 ];
 
-pub static VND_IHAS324: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"IHAS324C"#, &Some(6_i16))
-];
+pub static VND_IHAS324: [(&'static str, &'static Option<i16>); 1] = [(r#"IHAS324C"#, &Some(6_i16))];
 
 pub static VND_IMATION: [(&'static str, &'static Option<i16>); 13] = [
     (r#"IMATIONDVDRAMELITE"#, &Some(48_i16)),
@@ -1979,12 +1884,11 @@ pub static VND_IMATION: [(&'static str, &'static Option<i16>); 13] = [
     (r#"IMATIONIMWDVRW16DL84I"#, &Some(6_i16)),
     (r#"IMATIONIMWDVRW16DLI"#, &Some(12_i16)),
     (r#"IMATIONIMWDVRW16E"#, &Some(12_i16)),
-    (r#"IMATIONSLIMDVD"#, &Some(6_i16))
+    (r#"IMATIONSLIMDVD"#, &Some(6_i16)),
 ];
 
-pub static VND_INCDRW: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"INCDRWDXCDRW"#, &Some(6_i16))
-];
+pub static VND_INCDRW: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"INCDRWDXCDRW"#, &Some(6_i16))];
 
 pub static VND_IOMEGA: [(&'static str, &'static Option<i16>); 31] = [
     (r#"IOMEGACDDVD482416E23C"#, &Some(6_i16)),
@@ -2017,45 +1921,39 @@ pub static VND_IOMEGA: [(&'static str, &'static Option<i16>); 31] = [
     (r#"IOMEGAZIPCD1024INTA"#, &Some(-436_i16)),
     (r#"IOMEGAZIPCD3840INTA"#, &Some(99_i16)),
     (r#"IOMEGAZIPCD650USB"#, &Some(-436_i16)),
-    (r#"IOMEGAZIPCDDVDROM"#, &Some(708_i16))
+    (r#"IOMEGAZIPCDDVDROM"#, &Some(708_i16)),
 ];
 
-pub static VND_JKRIN: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"JKRINHAZO9YRCX"#, &Some(103_i16))
-];
+pub static VND_JKRIN: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"JKRINHAZO9YRCX"#, &Some(103_i16))];
 
-pub static VND_JUMBO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"JUMBOCDRWDVDDBW521A"#, &Some(6_i16))
-];
+pub static VND_JUMBO: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"JUMBOCDRWDVDDBW521A"#, &Some(6_i16))];
 
 pub static VND_JVC: [(&'static str, &'static Option<i16>); 3] = [
     (r#"JVCDVDCUVD20"#, &Some(30_i16)),
     (r#"JVCDVDCUVD3"#, &Some(102_i16)),
-    (r#"JVCDVDCUVD40"#, &Some(30_i16))
+    (r#"JVCDVDCUVD40"#, &Some(30_i16)),
 ];
 
-pub static VND_K390: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"K390ROSEWILLK390"#, &Some(6_i16))
-];
+pub static VND_K390: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"K390ROSEWILLK390"#, &Some(6_i16))];
 
 pub static VND_KENWOOD: [(&'static str, &'static Option<i16>); 2] = [
     (r#"KENWOODCDROMUCR415"#, &Some(12_i16)),
-    (r#"KENWOODCDROMUCR421"#, &Some(12_i16))
+    (r#"KENWOODCDROMUCR421"#, &Some(12_i16)),
 ];
 
 pub static VND_KISS: [(&'static str, &'static Option<i16>); 3] = [
     (r#"KISSDVDROMDR1712"#, &Some(-472_i16)),
     (r#"KISSDVDROMDR1802"#, &Some(691_i16)),
-    (r#"KISSDVDROMDR2012C"#, &Some(6_i16))
+    (r#"KISSDVDROMDR2012C"#, &Some(6_i16)),
 ];
 
-pub static VND_KVG: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"KVGIJGL23G"#, &Some(0_i16))
-];
+pub static VND_KVG: [(&'static str, &'static Option<i16>); 1] = [(r#"KVGIJGL23G"#, &Some(0_i16))];
 
-pub static VND_LACIE: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"LACIECDBP241040A"#, &Some(688_i16))
-];
+pub static VND_LACIE: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"LACIECDBP241040A"#, &Some(688_i16))];
 
 pub static VND_LENOVO: [(&'static str, &'static Option<i16>); 11] = [
     (r#"LENOVO"#, &Some(1334_i16)),
@@ -2068,7 +1966,7 @@ pub static VND_LENOVO: [(&'static str, &'static Option<i16>); 11] = [
     (r#"LENOVOUSB_DVD_BURNER5"#, &Some(6_i16)),
     (r#"LENOVOUSB_MULTIBURNER3"#, &Some(594_i16)),
     (r#"LENOVOUSB_SATA_BURNER3"#, &Some(6_i16)),
-    (r#"LENOVOUSB_SATA_BURNER4"#, &Some(6_i16))
+    (r#"LENOVOUSB_SATA_BURNER4"#, &Some(6_i16)),
 ];
 
 pub static VND_LG: [(&'static str, &'static Option<i16>); 692] = [
@@ -2763,16 +2661,14 @@ pub static VND_LG: [(&'static str, &'static Option<i16>); 692] = [
     (r#"LGKORCDROMCRD8523B"#, &Some(-24_i16)),
     (r#"LGKORDVDROMDRD8120B"#, &Some(594_i16)),
     (r#"LGKORDVDROMDRD8160B"#, &Some(594_i16)),
-    (r#"LGOEMCDROMCRD8521B"#, &Some(12_i16))
+    (r#"LGOEMCDROMCRD8521B"#, &Some(12_i16)),
 ];
 
-pub static VND_LGHL04P: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"LGHL04PLGHL04PMT8575"#, &Some(6_i16))
-];
+pub static VND_LGHL04P: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"LGHL04PLGHL04PMT8575"#, &Some(6_i16))];
 
-pub static VND_LGHL05P: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"LGHL05PLGHL05PMT8575"#, &Some(6_i16))
-];
+pub static VND_LGHL05P: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"LGHL05PLGHL05PMT8575"#, &Some(6_i16))];
 
 pub static VND_LITEON: [(&'static str, &'static Option<i16>); 125] = [
     (r#"LITEONBDBLH2B1S"#, &Some(618_i16)),
@@ -2899,7 +2795,7 @@ pub static VND_LITEON: [(&'static str, &'static Option<i16>); 125] = [
     (r#"LITEONXJHD163"#, &Some(594_i16)),
     (r#"LITEONXJHD163D"#, &Some(594_i16)),
     (r#"LITEONXJHD165H"#, &Some(12_i16)),
-    (r#"LITEONXJHD166S"#, &Some(12_i16))
+    (r#"LITEONXJHD166S"#, &Some(12_i16)),
 ];
 
 pub static VND_LOGITEC: [(&'static str, &'static Option<i16>); 6] = [
@@ -2908,7 +2804,7 @@ pub static VND_LOGITEC: [(&'static str, &'static Option<i16>); 6] = [
     (r#"LOGITECLDRPS8WU2BKW"#, &Some(6_i16)),
     (r#"LOGITECLDRPUA8U2S"#, &Some(6_i16)),
     (r#"LOGITECLDV"#, &Some(6_i16)),
-    (r#"LOGITECLDVP8U2L"#, &Some(6_i16))
+    (r#"LOGITECLDVP8U2L"#, &Some(6_i16)),
 ];
 
 pub static VND_MAD: [(&'static str, &'static Option<i16>); 12] = [
@@ -2923,12 +2819,11 @@ pub static VND_MAD: [(&'static str, &'static Option<i16>); 12] = [
     (r#"MADDOGMD16XDVD9A4"#, &Some(48_i16)),
     (r#"MADDOGTFDVDRWTSH652D"#, &Some(6_i16)),
     (r#"MADDOGTFDVDRWTSH652G"#, &Some(6_i16)),
-    (r#"MADDOGTFDVDRWTSH652N"#, &Some(6_i16))
+    (r#"MADDOGTFDVDRWTSH652N"#, &Some(6_i16)),
 ];
 
-pub static VND_MAXELL: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"MAXELLMCDRW8432"#, &Some(688_i16))
-];
+pub static VND_MAXELL: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"MAXELLMCDRW8432"#, &Some(688_i16))];
 
 pub static VND_MEMOREX: [(&'static str, &'static Option<i16>); 57] = [
     (r#"MEMOREX16MAXX1040JB"#, &Some(12_i16)),
@@ -2987,26 +2882,23 @@ pub static VND_MEMOREX: [(&'static str, &'static Option<i16>); 57] = [
     (r#"MEMOREXMRX800LUV1"#, &Some(6_i16)),
     (r#"MEMOREXMRX800LUV2"#, &Some(6_i16)),
     (r#"MEMOREXSIXTEENMAXX1040"#, &Some(690_i16)),
-    (r#"MEMOREXTWELVEMAXX1032"#, &Some(688_i16))
+    (r#"MEMOREXTWELVEMAXX1032"#, &Some(688_i16)),
 ];
 
 pub static VND_MEMUP: [(&'static str, &'static Option<i16>); 3] = [
     (r#"MEMUPDRW1108IM"#, &Some(12_i16)),
     (r#"MEMUPDVDROMBDV316C"#, &Some(12_i16)),
-    (r#"MEMUPIDE1008"#, &Some(12_i16))
+    (r#"MEMUPIDE1008"#, &Some(12_i16)),
 ];
 
-pub static VND_MICROTEK: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"MICROTEKDVDROMDRL160"#, &Some(594_i16))
-];
+pub static VND_MICROTEK: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"MICROTEKDVDROMDRL160"#, &Some(594_i16))];
 
-pub static VND_MIDA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"MIDA40XB"#, &Some(-1164_i16))
-];
+pub static VND_MIDA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"MIDA40XB"#, &Some(-1164_i16))];
 
-pub static VND_MIN: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"MINYIUYZWY_TECH"#, &Some(6_i16))
-];
+pub static VND_MIN: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"MINYIUYZWY_TECH"#, &Some(6_i16))];
 
 pub static VND_MITSUMI: [(&'static str, &'static Option<i16>); 27] = [
     (r#"MITSUMICDROMFX4820TB"#, &Some(680_i16)),
@@ -3035,18 +2927,17 @@ pub static VND_MITSUMI: [(&'static str, &'static Option<i16>); 27] = [
     (r#"MITSUMIDR6800TE"#, &Some(6_i16)),
     (r#"MITSUMIDW7801TE"#, &Some(48_i16)),
     (r#"MITSUMIDW7802TE"#, &Some(48_i16)),
-    (r#"MITSUMIDW7872TE"#, &Some(12_i16))
+    (r#"MITSUMIDW7872TE"#, &Some(12_i16)),
 ];
 
-pub static VND_MJIZIL: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"MJIZILCDQJ4DYB4"#, &Some(0_i16))
-];
+pub static VND_MJIZIL: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"MJIZILCDQJ4DYB4"#, &Some(0_i16))];
 
 pub static VND_MOSER: [(&'static str, &'static Option<i16>); 4] = [
     (r#"MOSERBAERDH20A3S"#, &Some(6_i16)),
     (r#"MOSERBAERDH20A4P"#, &Some(6_i16)),
     (r#"MOSERBAERDH22A8P"#, &Some(6_i16)),
-    (r#"MOSERBAERDH22A8S"#, &Some(6_i16))
+    (r#"MOSERBAERDH22A8S"#, &Some(6_i16)),
 ];
 
 pub static VND_MSI: [(&'static str, &'static Option<i16>); 12] = [
@@ -3061,20 +2952,17 @@ pub static VND_MSI: [(&'static str, &'static Option<i16>); 12] = [
     (r#"MSISLIM"#, &Some(6_i16)),
     (r#"MSIWINDDRIVE"#, &Some(6_i16)),
     (r#"MSIWINDDRIVEUO881"#, &Some(6_i16)),
-    (r#"MSIWINDDRIVEUO882"#, &Some(6_i16))
+    (r#"MSIWINDDRIVEUO882"#, &Some(6_i16)),
 ];
 
-pub static VND_MTHSTEC: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"MTHSTECDVDRWXD536"#, &Some(48_i16))
-];
+pub static VND_MTHSTEC: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"MTHSTECDVDRWXD536"#, &Some(48_i16))];
 
-pub static VND_MTW: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"MTWQN8L27WH"#, &Some(103_i16))
-];
+pub static VND_MTW: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"MTWQN8L27WH"#, &Some(103_i16))];
 
-pub static VND_NAKAMICH: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"NAKAMICHDRAGON05"#, &Some(30_i16))
-];
+pub static VND_NAKAMICH: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"NAKAMICHDRAGON05"#, &Some(30_i16))];
 
 pub static VND_NEC: [(&'static str, &'static Option<i16>); 64] = [
     (r#"NECCB2100A"#, &Some(48_i16)),
@@ -3140,19 +3028,19 @@ pub static VND_NEC: [(&'static str, &'static Option<i16>); 64] = [
     (r#"NECNR7700A"#, &Some(685_i16)),
     (r#"NECNR7800A"#, &Some(685_i16)),
     (r#"NECNR7800B"#, &Some(685_i16)),
-    (r#"NECNR7900A"#, &Some(685_i16))
+    (r#"NECNR7900A"#, &Some(685_i16)),
 ];
 
 pub static VND_NECVMWAR: [(&'static str, &'static Option<i16>); 2] = [
     (r#"NECVMWARVMWARESATACD02"#, &Some(6_i16)),
-    (r#"NECVMWARVMWARESATACD05"#, &Some(6_i16))
+    (r#"NECVMWARVMWARESATACD05"#, &Some(6_i16)),
 ];
 
 pub static VND_NU: [(&'static str, &'static Option<i16>); 4] = [
     (r#"NUCDRWDVDDBW521"#, &Some(6_i16)),
     (r#"NUDVDRWDDW081"#, &Some(1292_i16)),
     (r#"NUDVDRWDDW082"#, &Some(1292_i16)),
-    (r#"NUDVDRWSDW042"#, &Some(1292_i16))
+    (r#"NUDVDRWSDW042"#, &Some(1292_i16)),
 ];
 
 pub static VND_OEM: [(&'static str, &'static Option<i16>); 7] = [
@@ -3162,20 +3050,17 @@ pub static VND_OEM: [(&'static str, &'static Option<i16>); 7] = [
     (r#"OEMCDROMF522E"#, &Some(12_i16)),
     (r#"OEMCDROMF563E"#, &Some(12_i16)),
     (r#"OEMCDROMF564E"#, &Some(12_i16)),
-    (r#"OEMCDROMF566E"#, &Some(691_i16))
+    (r#"OEMCDROMF566E"#, &Some(691_i16)),
 ];
 
-pub static VND_OIPD42T: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"OIPD42TOPCK101ST1"#, &Some(30_i16))
-];
+pub static VND_OIPD42T: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"OIPD42TOPCK101ST1"#, &Some(30_i16))];
 
-pub static VND_OLYMPUS: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"OLYMPUSSDVD100"#, &Some(48_i16))
-];
+pub static VND_OLYMPUS: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"OLYMPUSSDVD100"#, &Some(48_i16))];
 
-pub static VND_OPRIARC: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"OPRIARCDVDRWAD7173A"#, &Some(48_i16))
-];
+pub static VND_OPRIARC: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"OPRIARCDVDRWAD7173A"#, &Some(48_i16))];
 
 pub static VND_OPTIARC: [(&'static str, &'static Option<i16>); 152] = [
     (r#"OPTIARCBDDRVBC5600S"#, &Some(48_i16)),
@@ -3329,7 +3214,7 @@ pub static VND_OPTIARC: [(&'static str, &'static Option<i16>); 152] = [
     (r#"OPTIARCDVDRWBDBC5540H"#, &Some(48_i16)),
     (r#"OPTIARCDVDRWBDBC5550H"#, &Some(48_i16)),
     (r#"OPTIARCDVDRWBDBC5600S"#, &Some(48_i16)),
-    (r#"OPTIARCDVDRWND3570A"#, &Some(48_i16))
+    (r#"OPTIARCDVDRWND3570A"#, &Some(48_i16)),
 ];
 
 pub static VND_OPTORITE: [(&'static str, &'static Option<i16>); 13] = [
@@ -3345,16 +3230,14 @@ pub static VND_OPTORITE: [(&'static str, &'static Option<i16>); 13] = [
     (r#"OPTORITEDVDRWDD0405"#, &Some(689_i16)),
     (r#"OPTORITEDVDRWDD1203"#, &Some(691_i16)),
     (r#"OPTORITEDVDRWDD1205"#, &Some(691_i16)),
-    (r#"OPTORITEDVDRWDD1603"#, &Some(691_i16))
+    (r#"OPTORITEDVDRWDD1603"#, &Some(691_i16)),
 ];
 
-pub static VND_OTUL: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"OTUL0H6RCLQ7G5MJ"#, &Some(6_i16))
-];
+pub static VND_OTUL: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"OTUL0H6RCLQ7G5MJ"#, &Some(6_i16))];
 
-pub static VND_OWLTECH: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"OWLTECHOPTIARCDVDRWA"#, &Some(48_i16))
-];
+pub static VND_OWLTECH: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"OWLTECHOPTIARCDVDRWA"#, &Some(48_i16))];
 
 pub static VND_PANASONIC: [(&'static str, &'static Option<i16>); 385] = [
     (r#"PANASONICBDCMBUJ110"#, &Some(102_i16)),
@@ -3741,20 +3624,17 @@ pub static VND_PANASONIC: [(&'static str, &'static Option<i16>); 385] = [
     (r#"PANASONICUJDA775DVDCDRW"#, &Some(102_i16)),
     (r#"PANASONICUJDA780DVDCDRW"#, &Some(102_i16)),
     (r#"PANASONICUJDA782DVDCDRW"#, &Some(102_i16)),
-    (r#"PANASONICUJDD410"#, &Some(97_i16))
+    (r#"PANASONICUJDD410"#, &Some(97_i16)),
 ];
 
-pub static VND_PANASONICBDCMB: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"PANASONICBDCMBU"#, &Some(103_i16))
-];
+pub static VND_PANASONICBDCMB: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"PANASONICBDCMBU"#, &Some(103_i16))];
 
-pub static VND_PANASONICBDMLT: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"PANASONICBDMLTU"#, &Some(103_i16))
-];
+pub static VND_PANASONICBDMLT: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"PANASONICBDMLTU"#, &Some(103_i16))];
 
-pub static VND_PAPW: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"PAPWFSPQ3W9E"#, &Some(0_i16))
-];
+pub static VND_PAPW: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"PAPWFSPQ3W9E"#, &Some(0_i16))];
 
 pub static VND_PBDS: [(&'static str, &'static Option<i16>); 10] = [
     (r#"PBDSCDROMDH48N1P"#, &Some(6_i16)),
@@ -3766,12 +3646,11 @@ pub static VND_PBDS: [(&'static str, &'static Option<i16>); 10] = [
     (r#"PBDSDS8A1P"#, &Some(594_i16)),
     (r#"PBDSDVDRWDH16W1S"#, &Some(6_i16)),
     (r#"PBDSDVDRWDS8W1P"#, &Some(594_i16)),
-    (r#"PBDSVAD603864930C"#, &Some(6_i16))
+    (r#"PBDSVAD603864930C"#, &Some(6_i16)),
 ];
 
-pub static VND_PC: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"PCMARTDVDROMSA22518X"#, &Some(6_i16))
-];
+pub static VND_PC: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"PCMARTDVDROMSA22518X"#, &Some(6_i16))];
 
 pub static VND_PHILIPS: [(&'static str, &'static Option<i16>); 124] = [
     (r#"PHILIPS241240CDRW"#, &Some(733_i16)),
@@ -3897,20 +3776,18 @@ pub static VND_PHILIPS: [(&'static str, &'static Option<i16>); 124] = [
     (r#"PHILIPSSPD6105T"#, &Some(6_i16)),
     (r#"PHILIPSSPD7000P"#, &Some(618_i16)),
     (r#"PHILIPSSPD8004P1"#, &Some(6_i16)),
-    (r#"PHILIPSVAD8043"#, &Some(618_i16))
+    (r#"PHILIPSVAD8043"#, &Some(618_i16)),
 ];
 
-pub static VND_PIKA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"PIKAONERIP8000"#, &Some(12_i16))
-];
+pub static VND_PIKA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"PIKAONERIP8000"#, &Some(12_i16))];
 
-pub static VND_PINE: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"PINECDROMPT56X"#, &Some(694_i16))
-];
+pub static VND_PINE: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"PINECDROMPT56X"#, &Some(694_i16))];
 
 pub static VND_PIODATA: [(&'static str, &'static Option<i16>); 2] = [
     (r#"PIODATADVDRWDVR108DX"#, &Some(48_i16)),
-    (r#"PIODATADVDRWDVR221D"#, &Some(6_i16))
+    (r#"PIODATADVDRWDVR221D"#, &Some(6_i16)),
 ];
 
 pub static VND_PIONEER: [(&'static str, &'static Option<i16>); 296] = [
@@ -4209,7 +4086,7 @@ pub static VND_PIONEER: [(&'static str, &'static Option<i16>); 296] = [
     (r#"PIONEERDVR212N"#, &Some(6_i16)),
     (r#"PIONEERDVR213N"#, &Some(6_i16)),
     (r#"PIONEERDVR213NP"#, &Some(6_i16)),
-    (r#"PIONEERDVRS21WBKPLUS"#, &Some(6_i16))
+    (r#"PIONEERDVRS21WBKPLUS"#, &Some(6_i16)),
 ];
 
 pub static VND_PLDS: [(&'static str, &'static Option<i16>); 75] = [
@@ -4287,12 +4164,11 @@ pub static VND_PLDS: [(&'static str, &'static Option<i16>); 75] = [
     (r#"PLDSDVDRWDU8A5SH"#, &Some(6_i16)),
     (r#"PLDSDVDRWDU8A6SH"#, &Some(6_i16)),
     (r#"PLDSDVDRWDU8AESH"#, &Some(6_i16)),
-    (r#"PLDSDVDRWDX20A6Q"#, &Some(6_i16))
+    (r#"PLDSDVDRWDX20A6Q"#, &Some(6_i16)),
 ];
 
-pub static VND_PLEXTOB: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"PLEXTOBDVDRPX750A"#, &Some(102_i16))
-];
+pub static VND_PLEXTOB: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"PLEXTOBDVDRPX750A"#, &Some(102_i16))];
 
 pub static VND_PLEXTOR: [(&'static str, &'static Option<i16>); 110] = [
     (r#"PLEXTORBDDVDRPXB310SA"#, &Some(6_i16)),
@@ -4404,7 +4280,7 @@ pub static VND_PLEXTOR: [(&'static str, &'static Option<i16>); 110] = [
     (r#"PLEXTORPX891SAF"#, &Some(6_i16)),
     (r#"PLEXTORPX891SAFPLUS"#, &Some(6_i16)),
     (r#"PLEXTORPXL910S"#, &Some(6_i16)),
-    (r#"PLEXTORPXW4012A"#, &Some(0_i16))
+    (r#"PLEXTORPXW4012A"#, &Some(0_i16)),
 ];
 
 pub static VND_POLAROID: [(&'static str, &'static Option<i16>); 5] = [
@@ -4412,16 +4288,14 @@ pub static VND_POLAROID: [(&'static str, &'static Option<i16>); 5] = [
     (r#"POLAROIDBURNMAX40EX"#, &Some(12_i16)),
     (r#"POLAROIDBURNMAX48"#, &Some(12_i16)),
     (r#"POLAROIDBURNMAX52"#, &Some(6_i16)),
-    (r#"POLAROIDBURNMAX52EX"#, &Some(6_i16))
+    (r#"POLAROIDBURNMAX52EX"#, &Some(6_i16)),
 ];
 
-pub static VND_PUDEHU: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"PUDEHU3S1EJG56RG9M"#, &Some(103_i16))
-];
+pub static VND_PUDEHU: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"PUDEHU3S1EJG56RG9M"#, &Some(103_i16))];
 
-pub static VND_QHKHAFA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"QHKHAFAO1MZOTIZS16"#, &Some(733_i16))
-];
+pub static VND_QHKHAFA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"QHKHAFAO1MZOTIZS16"#, &Some(733_i16))];
 
 pub static VND_QPS: [(&'static str, &'static Option<i16>); 8] = [
     (r#"QPSCDRPXW1210A"#, &Some(99_i16)),
@@ -4431,7 +4305,7 @@ pub static VND_QPS: [(&'static str, &'static Option<i16>); 8] = [
     (r#"QPSCDW512EB"#, &Some(685_i16)),
     (r#"QPSCDW516EB"#, &Some(685_i16)),
     (r#"QPSCDW54E"#, &Some(685_i16)),
-    (r#"QPSCRDBP1500P"#, &Some(688_i16))
+    (r#"QPSCRDBP1500P"#, &Some(688_i16)),
 ];
 
 pub static VND_QSI: [(&'static str, &'static Option<i16>); 19] = [
@@ -4453,12 +4327,11 @@ pub static VND_QSI: [(&'static str, &'static Option<i16>); 19] = [
     (r#"QSIDVDRWSDW082"#, &Some(1292_i16)),
     (r#"QSIDVDRWSDW082K"#, &Some(1292_i16)),
     (r#"QSIDVDRWSDW082S"#, &Some(1292_i16)),
-    (r#"QSIDVDRWSDW085"#, &Some(6_i16))
+    (r#"QSIDVDRWSDW085"#, &Some(6_i16)),
 ];
 
-pub static VND_RCZMPSR: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"RCZMPSRJ4XI3ODQJS9A"#, &Some(102_i16))
-];
+pub static VND_RCZMPSR: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"RCZMPSRJ4XI3ODQJS9A"#, &Some(102_i16))];
 
 pub static VND_RICOH: [(&'static str, &'static Option<i16>); 24] = [
     (r#"RICOHCDRRWMP7040A"#, &Some(685_i16)),
@@ -4484,28 +4357,23 @@ pub static VND_RICOH: [(&'static str, &'static Option<i16>); 24] = [
     (r#"RICOHDVDRWMP5240A"#, &Some(91_i16)),
     (r#"RICOHDVDRWMP5316DAG"#, &Some(48_i16)),
     (r#"RICOHMP6200S"#, &Some(87_i16)),
-    (r#"RICOHMP6201S"#, &Some(87_i16))
+    (r#"RICOHMP6201S"#, &Some(87_i16)),
 ];
 
-pub static VND_RIDATA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"RIDATADVDRWRDRIVE"#, &Some(120_i16))
-];
+pub static VND_RIDATA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"RIDATADVDRWRDRIVE"#, &Some(120_i16))];
 
-pub static VND_RW201040: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"RW201040"#, &Some(97_i16))
-];
+pub static VND_RW201040: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"RW201040"#, &Some(97_i16))];
 
-pub static VND_RW241040: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"RW241040"#, &Some(97_i16))
-];
+pub static VND_RW241040: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"RW241040"#, &Some(97_i16))];
 
-pub static VND_RW8240A: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"RW8240A"#, &Some(685_i16))
-];
+pub static VND_RW8240A: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"RW8240A"#, &Some(685_i16))];
 
-pub static VND_RWJKZYR: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"RWJKZYRPQB016NS1"#, &Some(48_i16))
-];
+pub static VND_RWJKZYR: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"RWJKZYRPQB016NS1"#, &Some(48_i16))];
 
 pub static VND_SAMSUNG: [(&'static str, &'static Option<i16>); 65] = [
     (r#"SAMSUNGCDROMSC140"#, &Some(976_i16)),
@@ -4572,12 +4440,12 @@ pub static VND_SAMSUNG: [(&'static str, &'static Option<i16>); 65] = [
     (r#"SAMSUNGDVDRWSHS222A"#, &Some(6_i16)),
     (r#"SAMSUNGDVDRWTSH662"#, &Some(6_i16)),
     (r#"SAMSUNGDVDWBDSHB083A"#, &Some(6_i16)),
-    (r#"SAMSUNGDVDWBDSHB083L"#, &Some(6_i16))
+    (r#"SAMSUNGDVDWBDSHB083L"#, &Some(6_i16)),
 ];
 
 pub static VND_SANYO: [(&'static str, &'static Option<i16>); 2] = [
     (r#"SANYOCDROMCRD1332P"#, &Some(682_i16)),
-    (r#"SANYOCRDS372B"#, &Some(694_i16))
+    (r#"SANYOCRDS372B"#, &Some(694_i16)),
 ];
 
 pub static VND_SATA: [(&'static str, &'static Option<i16>); 54] = [
@@ -4634,24 +4502,20 @@ pub static VND_SATA: [(&'static str, &'static Option<i16>); 54] = [
     (r#"SATATSSTCORPCDDVDWS"#, &Some(6_i16)),
     (r#"SATATSSTCORPCDDVDWT"#, &Some(6_i16)),
     (r#"SATATSSTCORPDVDROM"#, &Some(6_i16)),
-    (r#"SATATSSTCORPDVDWBDS"#, &Some(6_i16))
+    (r#"SATATSSTCORPDVDWBDS"#, &Some(6_i16)),
 ];
 
-pub static VND_SATADVD: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"SATADVDDROM6316"#, &Some(6_i16))
-];
+pub static VND_SATADVD: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"SATADVDDROM6316"#, &Some(6_i16))];
 
-pub static VND_SHARK: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"SHARK52XCDROM"#, &Some(12_i16))
-];
+pub static VND_SHARK: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"SHARK52XCDROM"#, &Some(12_i16))];
 
-pub static VND_SHARP: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"SHARPBDBRD50_AQ"#, &Some(667_i16))
-];
+pub static VND_SHARP: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"SHARPBDBRD50_AQ"#, &Some(667_i16))];
 
-pub static VND_SIIMTYPE: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"SIIMTYPEEBAU1087L"#, &Some(6_i16))
-];
+pub static VND_SIIMTYPE: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"SIIMTYPEEBAU1087L"#, &Some(6_i16))];
 
 pub static VND_SLIMTYPE: [(&'static str, &'static Option<i16>); 106] = [
     (r#"SLIMTYPEBDE"#, &Some(6_i16)),
@@ -4759,7 +4623,7 @@ pub static VND_SLIMTYPE: [(&'static str, &'static Option<i16>); 106] = [
     (r#"SLIMTYPESEDVDBK18"#, &Some(6_i16)),
     (r#"SLIMTYPESEDVDWH18"#, &Some(6_i16)),
     (r#"SLIMTYPETOPLOADDVDROM"#, &Some(6_i16)),
-    (r#"SLIMTYPETOPLOADDVDRW"#, &Some(6_i16))
+    (r#"SLIMTYPETOPLOADDVDRW"#, &Some(6_i16)),
 ];
 
 pub static VND_SONY: [(&'static str, &'static Option<i16>); 161] = [
@@ -4923,16 +4787,14 @@ pub static VND_SONY: [(&'static str, &'static Option<i16>); 161] = [
     (r#"SONYDVDRWDWU55A"#, &Some(120_i16)),
     (r#"SONYKEK410AAA_A"#, &Some(96_i16)),
     (r#"SONYKEK410AAA_C"#, &Some(96_i16)),
-    (r#"SONYLUCIDPORTUSB300"#, &Some(48_i16))
+    (r#"SONYLUCIDPORTUSB300"#, &Some(48_i16)),
 ];
 
-pub static VND_STYEAST: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"STYEASTSD307DVDRW"#, &Some(102_i16))
-];
+pub static VND_STYEAST: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"STYEASTSD307DVDRW"#, &Some(102_i16))];
 
-pub static VND_SUPERA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"SUPERADSM6S165P"#, &Some(6_i16))
-];
+pub static VND_SUPERA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"SUPERADSM6S165P"#, &Some(6_i16))];
 
 pub static VND_TDK: [(&'static str, &'static Option<i16>); 31] = [
     (r#"TDKCDRW121032"#, &Some(99_i16)),
@@ -4965,7 +4827,7 @@ pub static VND_TDK: [(&'static str, &'static Option<i16>); 31] = [
     (r#"TDKDVDRW420N"#, &Some(48_i16)),
     (r#"TDKDVDRW840G"#, &Some(30_i16)),
     (r#"TDKDVDRW880N"#, &Some(48_i16)),
-    (r#"TDKDVDRW882N"#, &Some(48_i16))
+    (r#"TDKDVDRW882N"#, &Some(48_i16)),
 ];
 
 pub static VND_TEAC: [(&'static str, &'static Option<i16>); 183] = [
@@ -5151,25 +5013,23 @@ pub static VND_TEAC: [(&'static str, &'static Option<i16>); 183] = [
     (r#"TEACDW548D"#, &Some(6_i16)),
     (r#"TEACDW552G"#, &Some(6_i16)),
     (r#"TEACDW552GA"#, &Some(6_i16)),
-    (r#"TEACPUDVR10"#, &Some(6_i16))
+    (r#"TEACPUDVR10"#, &Some(6_i16)),
 ];
 
 pub static VND_TECLAST: [(&'static str, &'static Option<i16>); 2] = [
     (r#"TECLASTDHB16H"#, &Some(6_i16)),
-    (r#"TECLASTDHB16X2"#, &Some(6_i16))
+    (r#"TECLASTDHB16X2"#, &Some(6_i16)),
 ];
 
-pub static VND_THINK: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"THINKPLUSULTRASLIMDVD"#, &Some(6_i16))
-];
+pub static VND_THINK: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"THINKPLUSULTRASLIMDVD"#, &Some(6_i16))];
 
-pub static VND_THINKPAD: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"THINKPADULTRASLIMDVD"#, &Some(6_i16))
-];
+pub static VND_THINKPAD: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"THINKPADULTRASLIMDVD"#, &Some(6_i16))];
 
 pub static VND_TORISAN: [(&'static str, &'static Option<i16>); 2] = [
     (r#"TORISANDVDROMDRDU424"#, &Some(-472_i16)),
-    (r#"TORISANDVDROMDRDU824"#, &Some(-472_i16))
+    (r#"TORISANDVDROMDRDU824"#, &Some(-472_i16)),
 ];
 
 pub static VND_TOSHIBA: [(&'static str, &'static Option<i16>); 87] = [
@@ -5259,25 +5119,22 @@ pub static VND_TOSHIBA: [(&'static str, &'static Option<i16>); 87] = [
     (r#"TOSHIBAPA3834L1BD2"#, &Some(103_i16)),
     (r#"TOSHIBASUPERMULTIPA3761"#, &Some(6_i16)),
     (r#"TOSHIBASUPERMULTIPA3834"#, &Some(96_i16)),
-    (r#"TOSHIBASUPERMULTIPA3845"#, &Some(103_i16))
+    (r#"TOSHIBASUPERMULTIPA3845"#, &Some(103_i16)),
 ];
 
-pub static VND_TPOS: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"TPOSPDR1000DVDROM"#, &Some(6_i16))
-];
+pub static VND_TPOS: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"TPOSPDR1000DVDROM"#, &Some(6_i16))];
 
 pub static VND_TRAXDATA: [(&'static str, &'static Option<i16>); 2] = [
     (r#"TRAXDATACDRW121032PLUS"#, &Some(688_i16)),
-    (r#"TRAXDATACDRW2224PLUS"#, &Some(740_i16))
+    (r#"TRAXDATACDRW2224PLUS"#, &Some(740_i16)),
 ];
 
-pub static VND_TS8XDVDR: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"TS8XDVDRTRANSCEND"#, &Some(6_i16))
-];
+pub static VND_TS8XDVDR: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"TS8XDVDRTRANSCEND"#, &Some(6_i16))];
 
-pub static VND_TS8XDVDS: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"TS8XDVDSTRANSCEND"#, &Some(6_i16))
-];
+pub static VND_TS8XDVDS: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"TS8XDVDSTRANSCEND"#, &Some(6_i16))];
 
 pub static VND_TSSTCORP: [(&'static str, &'static Option<i16>); 293] = [
     (r#"TSSTCORPAAES0PN21"#, &Some(6_i16)),
@@ -5572,24 +5429,22 @@ pub static VND_TSSTCORP: [(&'static str, &'static Option<i16>); 293] = [
     (r#"TSSTCORPDVDWBDTSLB23D"#, &Some(6_i16)),
     (r#"TSSTCORPDVDWBDTSLB23L"#, &Some(6_i16)),
     (r#"TSSTCORPDVDWBDTSTB23L"#, &Some(6_i16)),
-    (r#"TSSTCORPSHD162C"#, &Some(0_i16))
+    (r#"TSSTCORPSHD162C"#, &Some(0_i16)),
 ];
 
-pub static VND_UGREEN: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"UGREENUGREENSTORAGED"#, &Some(667_i16))
-];
+pub static VND_UGREEN: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"UGREENUGREENSTORAGED"#, &Some(667_i16))];
 
 pub static VND_USB: [(&'static str, &'static Option<i16>); 5] = [
     (r#"USB20DVDROM"#, &Some(6_i16)),
     (r#"USB20DVDROMDR108"#, &Some(6_i16)),
     (r#"USBCDROMSC924U"#, &Some(694_i16)),
     (r#"USBCDRRW4X4X6"#, &Some(692_i16)),
-    (r#"USBCDRRW6X4X6"#, &Some(692_i16))
+    (r#"USBCDRRW6X4X6"#, &Some(692_i16)),
 ];
 
-pub static VND_VAXDRV: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"VAXDRVCDDVDROM"#, &Some(0_i16))
-];
+pub static VND_VAXDRV: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"VAXDRVCDDVDROM"#, &Some(0_i16))];
 
 pub static VND_VERBATIM: [(&'static str, &'static Option<i16>); 6] = [
     (r#"VERBATIM321240AL"#, &Some(12_i16)),
@@ -5597,28 +5452,23 @@ pub static VND_VERBATIM: [(&'static str, &'static Option<i16>); 6] = [
     (r#"VERBATIM66718"#, &Some(103_i16)),
     (r#"VERBATIM66768"#, &Some(103_i16)),
     (r#"VERBATIM66807"#, &Some(102_i16)),
-    (r#"VERBATIMDVDRW"#, &Some(6_i16))
+    (r#"VERBATIMDVDRW"#, &Some(6_i16)),
 ];
 
-pub static VND_VIRSCSI: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"VIRSCSIDVDCDROM"#, &Some(98_i16))
-];
+pub static VND_VIRSCSI: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"VIRSCSIDVDCDROM"#, &Some(98_i16))];
 
-pub static VND_VOM12E48X: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"VOM12E48X"#, &Some(12_i16))
-];
+pub static VND_VOM12E48X: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"VOM12E48X"#, &Some(12_i16))];
 
-pub static VND_WAITEC: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"WAITECSHUTTLE"#, &Some(-436_i16))
-];
+pub static VND_WAITEC: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"WAITECSHUTTLE"#, &Some(-436_i16))];
 
-pub static VND_WZEZY: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"WZEZYWHQ7CHA"#, &Some(6_i16))
-];
+pub static VND_WZEZY: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"WZEZYWHQ7CHA"#, &Some(6_i16))];
 
-pub static VND_XD: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"XDEXTERNALBLURAY"#, &Some(667_i16))
-];
+pub static VND_XD: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"XDEXTERNALBLURAY"#, &Some(667_i16))];
 
 pub static VND_YAMAHA: [(&'static str, &'static Option<i16>); 13] = [
     (r#"YAMAHACRW2100E"#, &Some(733_i16)),
@@ -5633,14 +5483,10 @@ pub static VND_YAMAHA: [(&'static str, &'static Option<i16>); 13] = [
     (r#"YAMAHACRW8824E"#, &Some(117_i16)),
     (r#"YAMAHACRW8824S"#, &Some(117_i16)),
     (r#"YAMAHACRWF1E"#, &Some(733_i16)),
-    (r#"YAMAHACRWF1S"#, &Some(733_i16))
+    (r#"YAMAHACRWF1S"#, &Some(733_i16)),
 ];
 
-pub static VND_YAMAKAWA: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"YAMAKAWADVRY08"#, &Some(48_i16))
-];
+pub static VND_YAMAKAWA: [(&'static str, &'static Option<i16>); 1] =
+    [(r#"YAMAKAWADVRY08"#, &Some(48_i16))];
 
-pub static VND_YHO: [(&'static str, &'static Option<i16>); 1] = [
-    (r#"YHO634LQ3WTE"#, &Some(0_i16))
-];
-
+pub static VND_YHO: [(&'static str, &'static Option<i16>); 1] = [(r#"YHO634LQ3WTE"#, &Some(0_i16))];
