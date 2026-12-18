@@ -92,7 +92,7 @@ jobs:
       - uses: Swatinem/rust-cache@v2
 
       - name: Build w/ experimental rippers
-        run: cargo build --release --features experimental_rippers
+        run: cargo build --release --features server,experimental_rippers
 
       - name: Stage the binary under its release name
         shell: bash
