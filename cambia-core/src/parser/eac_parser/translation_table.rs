@@ -1,8 +1,7 @@
-use phf::{phf_ordered_map, OrderedMap};
 use super::EacLanguage;
+use phf::{phf_ordered_map, OrderedMap};
 
-pub static L_DUMMY_MAP: OrderedMap<&'static str, &'static str> = phf_ordered_map! {
-};
+pub static L_DUMMY_MAP: OrderedMap<&'static str, &'static str> = phf_ordered_map! {};
 pub static L_0074627E_MAP: OrderedMap<&'static str, &'static str> = phf_ordered_map! {
     r#"You may have a different pressing from the one(s) in the database"# => "1334",
     r#"None of the tracks are present in the AccurateRip database"# => "1344",
@@ -5384,51 +5383,321 @@ pub static L_F94A8C3C_MAP: OrderedMap<&'static str, &'static str> = phf_ordered_
     r#"Ja"# => "15",
     r#"OK"# => "10",
 };
-pub static EL_0074627E_0: EacLanguage = EacLanguage::new("EAC extraction logfile from ", "0074627E", "Português (Portugal)", "Portuguese (Portugal)", &L_0074627E_MAP);
-pub static EL_02DA658C_0: EacLanguage = EacLanguage::new("EAC log súbor extrakcie z ", "02DA658C", "Slovenský", "Slovak", &L_02DA658C_MAP);
-pub static EL_02DA658C_1: EacLanguage = EacLanguage::new("Súbor log extrakcie v EACu z ", "02DA658C", "Slovenský", "Slovak", &L_02DA658C_MAP);
-pub static EL_0E026314_0: EacLanguage = EacLanguage::new("Registo da extração do EAC de ", "0E026314", "Português (Brasileiro)", "Brazilian Portuguese", &L_0E026314_MAP);
-pub static EL_0E026314_1: EacLanguage = EacLanguage::new("Registro da extração do EAC de ", "0E026314", "Português (Brasileiro)", "Brazilian Portuguese", &L_0E026314_MAP);
-pub static EL_14E6BBE8_0: EacLanguage = EacLanguage::new("EAC kiolvasási logfájl dátuma ", "14E6BBE8", "Magyar", "Hungarian", &L_14E6BBE8_MAP);
-pub static EL_2CAE0F90_0: EacLanguage = EacLanguage::new("EAC-ov fajl dnevnika ekstrakcije iz ", "2CAE0F90", "Srpski", "Serbian", &L_2CAE0F90_MAP);
-pub static EL_4340EE9A_0: EacLanguage = EacLanguage::new("EAC extrae el archivo del registro desde ", "4340EE9A", "Castellano", "Spanish", &L_4340EE9A_MAP);
-pub static EL_43F634B8_0: EacLanguage = EacLanguage::new("EAC ekstrakcijska log-datoteka od ", "43F634B8", "Hrvatski", "Croatian", &L_43F634B8_MAP);
-pub static EL_44F8DE72_0: EacLanguage = EacLanguage::new("EAC kopiointi logitiedosto ", "44F8DE72", "Suomi", "Finnish", &L_44F8DE72_MAP);
-pub static EL_47AB3DF2_0: EacLanguage = EacLanguage::new("EAC extraction logfile from ", "47AB3DF2", "English", "English", &L_47AB3DF2_MAP);
-pub static EL_4896A2D8_0: EacLanguage = EacLanguage::new("Archivo Log de extracciones desde ", "4896A2D8", "Español", "Spanish", &L_4896A2D8_MAP);
-pub static EL_4916D158_0: EacLanguage = EacLanguage::new("Journal d'extraction EAC depuis ", "4916D158", "Français", "French", &L_4916D158_MAP);
-pub static EL_526E4650_0: EacLanguage = EacLanguage::new("EAC 抓取日志文件从", "526E4650", "简体中文", "Simplified Chinese (简体中文) ", &L_526E4650_MAP);
-pub static EL_52B02A4A_0: EacLanguage = EacLanguage::new("Registo da extracção do EAC de ", "52B02A4A", "Português", "Portuguese", &L_52B02A4A_MAP);
-pub static EL_613AEE6C_0: EacLanguage = EacLanguage::new("EAC 抓取日誌檔案從", "613AEE6C", "繁體中文", "Traditional Chinese", &L_613AEE6C_MAP);
-pub static EL_72ECC816_0: EacLanguage = EacLanguage::new("Log soubor extrakce EAC z ", "72ECC816", "Český", "Czech", &L_72ECC816_MAP);
-pub static EL_7CAE1F90_0: EacLanguage = EacLanguage::new("EAC 抓取日志文件从", "7CAE1F90", "简体中文", "Simplified Chinese", &L_7CAE1F90_MAP);
-pub static EL_891AAACC_0: EacLanguage = EacLanguage::new("EAC ajratish logfayli ", "891AAACC", "O'zbek", "Uzbek", &L_891AAACC_MAP);
-pub static EL_975CA4C6_0: EacLanguage = EacLanguage::new("Звіт EAC про видобування, котре виконане ", "975CA4C6", "Українська", "Ukrainian", &L_975CA4C6_MAP);
-pub static EL_A88C0336_0: EacLanguage = EacLanguage::new("EAC 抓取狀態報告檔案由", "A88C0336", "正體中文", "Taiwan", &L_A88C0336_MAP);
-pub static EL_ABADFOOD_0: EacLanguage = EacLanguage::new("EAC 추출 로그 파일 from ", "ABADFOOD", "한국어", "Korean", &L_ABADFOOD_MAP);
-pub static EL_AF3C60A9_0: EacLanguage = EacLanguage::new("EAC Auslese-Logdatei vom ", "AF3C60A9", "Deutsch", "German", &L_AF3C60A9_MAP);
-pub static EL_B0523A24_0: EacLanguage = EacLanguage::new("EAC 展開 ログファイル 日付： ", "B0523A24", "日本語", "Japanese", &L_B0523A24_MAP);
-pub static EL_B0523A24_1: EacLanguage = EacLanguage::new("EAC展開 ログファイル from ", "B0523A24", "日本語", "Japanese", &L_B0523A24_MAP);
-pub static EL_BDDCA146_0: EacLanguage = EacLanguage::new("Estrazione file di log EAC da ", "BDDCA146", "Italiano", "Italian", &L_BDDCA146_MAP);
-pub static EL_BDDCA146_1: EacLanguage = EacLanguage::new("File di log EAC per l'estrazione del ", "BDDCA146", "Italiano", "Italian", &L_BDDCA146_MAP);
-pub static EL_C364D3AE_0: EacLanguage = EacLanguage::new("Plik log zgrywania w EACu ze ", "C364D3AE", "Polski", "Polish", &L_C364D3AE_MAP);
-pub static EL_C364D3AE_1: EacLanguage = EacLanguage::new("Plik sprawozdania ze zgrywania programem EAC z ", "C364D3AE", "Polski", "Polish", &L_C364D3AE_MAP);
-pub static EL_C364D3AE_2: EacLanguage = EacLanguage::new("Sprawozdanie ze zgrywania programem EAC z ", "C364D3AE", "Polski", "Polish", &L_C364D3AE_MAP);
-pub static EL_C8BE2160_0: EacLanguage = EacLanguage::new("Log soubor extrakce EAC z ", "C8BE2160", "Český", "Czech", &L_C8BE2160_MAP);
-pub static EL_CC7CB166_0: EacLanguage = EacLanguage::new("EAC 取り込みログファイル 日付 :", "CC7CB166", "日本語", "Japanese", &L_CC7CB166_MAP);
-pub static EL_CC7CB166_1: EacLanguage = EacLanguage::new("EAC 取り込みログファイル 日付 : ", "CC7CB166", "日本語", "Japanese", &L_CC7CB166_MAP);
-pub static EL_CC7CB166_2: EacLanguage = EacLanguage::new("EAC 取り込みログファイル 日付: ", "CC7CB166", "日本語", "Japanese", &L_CC7CB166_MAP);
-pub static EL_CCACE2D6_0: EacLanguage = EacLanguage::new("EAC ekstraheringsloggfil fra ", "CCACE2D6", "Norsk", "Norwegian", &L_CCACE2D6_MAP);
-pub static EL_CD44AA0E_0: EacLanguage = EacLanguage::new("EAC 추출 로그 파일 from ", "CD44AA0E", "한국어", "Korean", &L_CD44AA0E_MAP);
-pub static EL_D178E8F2_0: EacLanguage = EacLanguage::new("Archivo Log de extracciones desde ", "D178E8F2", "Español", "Spanish", &L_D178E8F2_MAP);
-pub static EL_D7166758_0: EacLanguage = EacLanguage::new("EAC uitlezen log bestand van ", "D7166758", "Nederlands", "Dutch", &L_D7166758_MAP);
-pub static EL_D74698C8_0: EacLanguage = EacLanguage::new("Отчет на EAC за извличане, извършено на ", "D74698C8", "Български", "Bulgarian", &L_D74698C8_MAP);
-pub static EL_E4FEE4A0_0: EacLanguage = EacLanguage::new("Registo da extracção do EAC de ", "E4FEE4A0", "Português", "Portuguese", &L_E4FEE4A0_MAP);
-pub static EL_E67C2366_0: EacLanguage = EacLanguage::new("Отчет EAC об извлечении из ", "E67C2366", "Русский", "Russian", &L_E67C2366_MAP);
-pub static EL_E67C2366_1: EacLanguage = EacLanguage::new("Отчёт EAC об извлечении, выполненном ", "E67C2366", "Русский", "Russian", &L_E67C2366_MAP);
-pub static EL_EF94011E_0: EacLanguage = EacLanguage::new("Protokol extrakce EAC z ", "EF94011E", "Čeština", "Czech", &L_EF94011E_MAP);
-pub static EL_EF94011E_1: EacLanguage = EacLanguage::new("Záznam extrakce EAC z ", "EF94011E", "Čeština", "Czech", &L_EF94011E_MAP);
-pub static EL_F94A8C3C_0: EacLanguage = EacLanguage::new("EAC extraheringsloggfil från ", "F94A8C3C", "Svenska", "Swedish", &L_F94A8C3C_MAP);
+pub static EL_0074627E_0: EacLanguage = EacLanguage::new(
+    "EAC extraction logfile from ",
+    "0074627E",
+    "Português (Portugal)",
+    "Portuguese (Portugal)",
+    &L_0074627E_MAP,
+);
+pub static EL_02DA658C_0: EacLanguage = EacLanguage::new(
+    "EAC log súbor extrakcie z ",
+    "02DA658C",
+    "Slovenský",
+    "Slovak",
+    &L_02DA658C_MAP,
+);
+pub static EL_02DA658C_1: EacLanguage = EacLanguage::new(
+    "Súbor log extrakcie v EACu z ",
+    "02DA658C",
+    "Slovenský",
+    "Slovak",
+    &L_02DA658C_MAP,
+);
+pub static EL_0E026314_0: EacLanguage = EacLanguage::new(
+    "Registo da extração do EAC de ",
+    "0E026314",
+    "Português (Brasileiro)",
+    "Brazilian Portuguese",
+    &L_0E026314_MAP,
+);
+pub static EL_0E026314_1: EacLanguage = EacLanguage::new(
+    "Registro da extração do EAC de ",
+    "0E026314",
+    "Português (Brasileiro)",
+    "Brazilian Portuguese",
+    &L_0E026314_MAP,
+);
+pub static EL_14E6BBE8_0: EacLanguage = EacLanguage::new(
+    "EAC kiolvasási logfájl dátuma ",
+    "14E6BBE8",
+    "Magyar",
+    "Hungarian",
+    &L_14E6BBE8_MAP,
+);
+pub static EL_2CAE0F90_0: EacLanguage = EacLanguage::new(
+    "EAC-ov fajl dnevnika ekstrakcije iz ",
+    "2CAE0F90",
+    "Srpski",
+    "Serbian",
+    &L_2CAE0F90_MAP,
+);
+pub static EL_4340EE9A_0: EacLanguage = EacLanguage::new(
+    "EAC extrae el archivo del registro desde ",
+    "4340EE9A",
+    "Castellano",
+    "Spanish",
+    &L_4340EE9A_MAP,
+);
+pub static EL_43F634B8_0: EacLanguage = EacLanguage::new(
+    "EAC ekstrakcijska log-datoteka od ",
+    "43F634B8",
+    "Hrvatski",
+    "Croatian",
+    &L_43F634B8_MAP,
+);
+pub static EL_44F8DE72_0: EacLanguage = EacLanguage::new(
+    "EAC kopiointi logitiedosto ",
+    "44F8DE72",
+    "Suomi",
+    "Finnish",
+    &L_44F8DE72_MAP,
+);
+pub static EL_47AB3DF2_0: EacLanguage = EacLanguage::new(
+    "EAC extraction logfile from ",
+    "47AB3DF2",
+    "English",
+    "English",
+    &L_47AB3DF2_MAP,
+);
+pub static EL_4896A2D8_0: EacLanguage = EacLanguage::new(
+    "Archivo Log de extracciones desde ",
+    "4896A2D8",
+    "Español",
+    "Spanish",
+    &L_4896A2D8_MAP,
+);
+pub static EL_4916D158_0: EacLanguage = EacLanguage::new(
+    "Journal d'extraction EAC depuis ",
+    "4916D158",
+    "Français",
+    "French",
+    &L_4916D158_MAP,
+);
+pub static EL_526E4650_0: EacLanguage = EacLanguage::new(
+    "EAC 抓取日志文件从",
+    "526E4650",
+    "简体中文",
+    "Simplified Chinese (简体中文) ",
+    &L_526E4650_MAP,
+);
+pub static EL_52B02A4A_0: EacLanguage = EacLanguage::new(
+    "Registo da extracção do EAC de ",
+    "52B02A4A",
+    "Português",
+    "Portuguese",
+    &L_52B02A4A_MAP,
+);
+pub static EL_613AEE6C_0: EacLanguage = EacLanguage::new(
+    "EAC 抓取日誌檔案從",
+    "613AEE6C",
+    "繁體中文",
+    "Traditional Chinese",
+    &L_613AEE6C_MAP,
+);
+pub static EL_72ECC816_0: EacLanguage = EacLanguage::new(
+    "Log soubor extrakce EAC z ",
+    "72ECC816",
+    "Český",
+    "Czech",
+    &L_72ECC816_MAP,
+);
+pub static EL_7CAE1F90_0: EacLanguage = EacLanguage::new(
+    "EAC 抓取日志文件从",
+    "7CAE1F90",
+    "简体中文",
+    "Simplified Chinese",
+    &L_7CAE1F90_MAP,
+);
+pub static EL_891AAACC_0: EacLanguage = EacLanguage::new(
+    "EAC ajratish logfayli ",
+    "891AAACC",
+    "O'zbek",
+    "Uzbek",
+    &L_891AAACC_MAP,
+);
+pub static EL_975CA4C6_0: EacLanguage = EacLanguage::new(
+    "Звіт EAC про видобування, котре виконане ",
+    "975CA4C6",
+    "Українська",
+    "Ukrainian",
+    &L_975CA4C6_MAP,
+);
+pub static EL_A88C0336_0: EacLanguage = EacLanguage::new(
+    "EAC 抓取狀態報告檔案由",
+    "A88C0336",
+    "正體中文",
+    "Taiwan",
+    &L_A88C0336_MAP,
+);
+pub static EL_ABADFOOD_0: EacLanguage = EacLanguage::new(
+    "EAC 추출 로그 파일 from ",
+    "ABADFOOD",
+    "한국어",
+    "Korean",
+    &L_ABADFOOD_MAP,
+);
+pub static EL_AF3C60A9_0: EacLanguage = EacLanguage::new(
+    "EAC Auslese-Logdatei vom ",
+    "AF3C60A9",
+    "Deutsch",
+    "German",
+    &L_AF3C60A9_MAP,
+);
+pub static EL_B0523A24_0: EacLanguage = EacLanguage::new(
+    "EAC 展開 ログファイル 日付： ",
+    "B0523A24",
+    "日本語",
+    "Japanese",
+    &L_B0523A24_MAP,
+);
+pub static EL_B0523A24_1: EacLanguage = EacLanguage::new(
+    "EAC展開 ログファイル from ",
+    "B0523A24",
+    "日本語",
+    "Japanese",
+    &L_B0523A24_MAP,
+);
+pub static EL_BDDCA146_0: EacLanguage = EacLanguage::new(
+    "Estrazione file di log EAC da ",
+    "BDDCA146",
+    "Italiano",
+    "Italian",
+    &L_BDDCA146_MAP,
+);
+pub static EL_BDDCA146_1: EacLanguage = EacLanguage::new(
+    "File di log EAC per l'estrazione del ",
+    "BDDCA146",
+    "Italiano",
+    "Italian",
+    &L_BDDCA146_MAP,
+);
+pub static EL_C364D3AE_0: EacLanguage = EacLanguage::new(
+    "Plik log zgrywania w EACu ze ",
+    "C364D3AE",
+    "Polski",
+    "Polish",
+    &L_C364D3AE_MAP,
+);
+pub static EL_C364D3AE_1: EacLanguage = EacLanguage::new(
+    "Plik sprawozdania ze zgrywania programem EAC z ",
+    "C364D3AE",
+    "Polski",
+    "Polish",
+    &L_C364D3AE_MAP,
+);
+pub static EL_C364D3AE_2: EacLanguage = EacLanguage::new(
+    "Sprawozdanie ze zgrywania programem EAC z ",
+    "C364D3AE",
+    "Polski",
+    "Polish",
+    &L_C364D3AE_MAP,
+);
+pub static EL_C8BE2160_0: EacLanguage = EacLanguage::new(
+    "Log soubor extrakce EAC z ",
+    "C8BE2160",
+    "Český",
+    "Czech",
+    &L_C8BE2160_MAP,
+);
+pub static EL_CC7CB166_0: EacLanguage = EacLanguage::new(
+    "EAC 取り込みログファイル 日付 :",
+    "CC7CB166",
+    "日本語",
+    "Japanese",
+    &L_CC7CB166_MAP,
+);
+pub static EL_CC7CB166_1: EacLanguage = EacLanguage::new(
+    "EAC 取り込みログファイル 日付 : ",
+    "CC7CB166",
+    "日本語",
+    "Japanese",
+    &L_CC7CB166_MAP,
+);
+pub static EL_CC7CB166_2: EacLanguage = EacLanguage::new(
+    "EAC 取り込みログファイル 日付: ",
+    "CC7CB166",
+    "日本語",
+    "Japanese",
+    &L_CC7CB166_MAP,
+);
+pub static EL_CCACE2D6_0: EacLanguage = EacLanguage::new(
+    "EAC ekstraheringsloggfil fra ",
+    "CCACE2D6",
+    "Norsk",
+    "Norwegian",
+    &L_CCACE2D6_MAP,
+);
+pub static EL_CD44AA0E_0: EacLanguage = EacLanguage::new(
+    "EAC 추출 로그 파일 from ",
+    "CD44AA0E",
+    "한국어",
+    "Korean",
+    &L_CD44AA0E_MAP,
+);
+pub static EL_D178E8F2_0: EacLanguage = EacLanguage::new(
+    "Archivo Log de extracciones desde ",
+    "D178E8F2",
+    "Español",
+    "Spanish",
+    &L_D178E8F2_MAP,
+);
+pub static EL_D7166758_0: EacLanguage = EacLanguage::new(
+    "EAC uitlezen log bestand van ",
+    "D7166758",
+    "Nederlands",
+    "Dutch",
+    &L_D7166758_MAP,
+);
+pub static EL_D74698C8_0: EacLanguage = EacLanguage::new(
+    "Отчет на EAC за извличане, извършено на ",
+    "D74698C8",
+    "Български",
+    "Bulgarian",
+    &L_D74698C8_MAP,
+);
+pub static EL_E4FEE4A0_0: EacLanguage = EacLanguage::new(
+    "Registo da extracção do EAC de ",
+    "E4FEE4A0",
+    "Português",
+    "Portuguese",
+    &L_E4FEE4A0_MAP,
+);
+pub static EL_E67C2366_0: EacLanguage = EacLanguage::new(
+    "Отчет EAC об извлечении из ",
+    "E67C2366",
+    "Русский",
+    "Russian",
+    &L_E67C2366_MAP,
+);
+pub static EL_E67C2366_1: EacLanguage = EacLanguage::new(
+    "Отчёт EAC об извлечении, выполненном ",
+    "E67C2366",
+    "Русский",
+    "Russian",
+    &L_E67C2366_MAP,
+);
+pub static EL_EF94011E_0: EacLanguage = EacLanguage::new(
+    "Protokol extrakce EAC z ",
+    "EF94011E",
+    "Čeština",
+    "Czech",
+    &L_EF94011E_MAP,
+);
+pub static EL_EF94011E_1: EacLanguage = EacLanguage::new(
+    "Záznam extrakce EAC z ",
+    "EF94011E",
+    "Čeština",
+    "Czech",
+    &L_EF94011E_MAP,
+);
+pub static EL_F94A8C3C_0: EacLanguage = EacLanguage::new(
+    "EAC extraheringsloggfil från ",
+    "F94A8C3C",
+    "Svenska",
+    "Swedish",
+    &L_F94A8C3C_MAP,
+);
 pub static LANGS: [&EacLanguage; 45] = [
     &EL_0074627E_0,
     &EL_02DA658C_0,
@@ -5474,5 +5743,5 @@ pub static LANGS: [&EacLanguage; 45] = [
     &EL_E67C2366_1,
     &EL_EF94011E_0,
     &EL_EF94011E_1,
-    &EL_F94A8C3C_0
+    &EL_F94A8C3C_0,
 ];

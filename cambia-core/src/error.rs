@@ -1,6 +1,6 @@
 use std::fmt;
 
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
 #[derive(Serialize, Deserialize, Debug, TS)]
@@ -12,11 +12,17 @@ pub struct CambiaError {
 
 impl CambiaError {
     pub fn new(id: Vec<u8>, _message: &str) -> Self {
-        CambiaError { id, message: _message.to_string() }
+        CambiaError {
+            id,
+            message: _message.to_string(),
+        }
     }
 
     pub fn new_anon(_message: &str) -> Self {
-        CambiaError { id: Vec::new(), message: _message.to_string() }
+        CambiaError {
+            id: Vec::new(),
+            message: _message.to_string(),
+        }
     }
 
     /// A value of the log is out of range or unreadable

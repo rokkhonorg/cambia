@@ -4,10 +4,21 @@ use std::str::FromStr;
 
 use regex::Regex;
 
-use crate::{error::CambiaError, extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{
+    error::CambiaError,
+    extract::{Extractor, Gap, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor},
+    integrity::IntegrityChecker,
+    toc::{Toc, TocEntry, TocRaw},
+    track::{
+        AccurateRipConfidence, AccurateRipOffset, AccurateRipStatus, AccurateRipUnit, TestAndCopy,
+        TrackEntry,
+    },
+    translate::{Translator, TranslatorCombined},
+    util::Time,
+};
 use simple_text_decode::DecodedText;
 
-use super::{split_tracks, Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
+use super::{split_tracks, ParsedLog, ParsedLogCombined, Parser, ParserCombined, ParserTrack};
 
 lazy_static! {
     static ref RIPPER_VERSION: Regex = Regex::new(r"^cyanrip ([^\s(]+)").unwrap();
@@ -58,19 +69,14 @@ struct CyanRipParserTrack {
 
 impl CyanRipParser {
     pub fn new(encoded_log: DecodedText) -> CyanRipParser {
-        CyanRipParser {
-            encoded_log,
-        }
+        CyanRipParser { encoded_log }
     }
 }
 
 impl CyanRipParserSingle {
     pub fn new(log: String) -> CyanRipParserSingle {
         let (language, _) = CyanRipParserSingle::translate(log.clone());
-        CyanRipParserSingle {
-            log,
-            language,
-        }
+        CyanRipParserSingle { log, language }
     }
 
     fn string_match(&self, regex: &Regex) -> String {
@@ -82,9 +88,11 @@ impl CyanRipParserSingle {
 
     fn optional_match<T>(&self, regex: &Regex) -> Option<T>
     where
-        T: FromStr, {
+        T: FromStr,
+    {
         regex.captures(&self.log).and_then(|val| {
-            val.name("value").and_then(|v| v.as_str().trim().parse::<T>().ok())
+            val.name("value")
+                .and_then(|v| v.as_str().trim().parse::<T>().ok())
         })
     }
 
@@ -98,11 +106,12 @@ impl CyanRipParserSingle {
 
 impl ParserCombined for CyanRipParser {
     fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
-        let parsed_logs: Vec<ParsedLog> = vec![CyanRipParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
+        let parsed_logs: Vec<ParsedLog> =
+            vec![CyanRipParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
         Ok(ParsedLogCombined {
             parsed_logs,
-            encoding: self.encoded_log.orig_encoding.to_string()
+            encoding: self.encoded_log.orig_encoding.to_string(),
         })
     }
 }
@@ -135,12 +144,20 @@ impl Extractor for CyanRipParserSingle {
     fn extract_release_info(&self) -> ReleaseInfo {
         let artist = self.string_match(&ALBUM_ARTIST);
         let album = self.string_match(&ALBUM);
-        if artist.is_empty() || album.is_empty() { ReleaseInfo::default() } else { ReleaseInfo::new(artist, album) }
+        if artist.is_empty() || album.is_empty() {
+            ReleaseInfo::default()
+        } else {
+            ReleaseInfo::new(artist, album)
+        }
     }
 
     fn extract_drive(&self) -> String {
         let drive = self.string_match(&USED_DRIVE);
-        if drive.is_empty() { self.string_match(&DEVICE_MODEL) } else { drive }
+        if drive.is_empty() {
+            self.string_match(&DEVICE_MODEL)
+        } else {
+            drive
+        }
     }
 
     fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
@@ -152,8 +169,12 @@ impl Extractor for CyanRipParserSingle {
         match captures {
             Some(captures) => {
                 let value = captures.get(1).unwrap().as_str().trim();
-                if value.starts_with("read in") { Quartet::True } else { Quartet::False }
-            },
+                if value.starts_with("read in") {
+                    Quartet::True
+                } else {
+                    Quartet::False
+                }
+            }
             None => Quartet::Unknown,
         }
     }
@@ -163,8 +184,12 @@ impl Extractor for CyanRipParserSingle {
         match captures {
             Some(captures) => {
                 let value = captures.get(1).unwrap().as_str().trim();
-                if value.starts_with("fill with silence") { Quartet::True } else { Quartet::False }
-            },
+                if value.starts_with("fill with silence") {
+                    Quartet::True
+                } else {
+                    Quartet::False
+                }
+            }
             None => Quartet::Unknown,
         }
     }
@@ -179,7 +204,7 @@ impl Extractor for CyanRipParserSingle {
                     "none" => ReadMode::Burst,
                     _ => ReadMode::Secure,
                 }
-            },
+            }
             None => ReadMode::Unknown,
         }
     }
@@ -191,31 +216,50 @@ impl Extractor for CyanRipParserSingle {
     fn extract_audio_encoder(&self) -> Vec<String> {
         let captures = OUTPUTS.captures(&self.log);
         match captures {
-            Some(captures) => captures.get(1).unwrap().as_str().trim().split(',').map(|output| output.trim().to_owned()).collect(),
+            Some(captures) => captures
+                .get(1)
+                .unwrap()
+                .as_str()
+                .trim()
+                .split(',')
+                .map(|output| output.trim().to_owned())
+                .collect(),
             None => Vec::new(),
         }
     }
 
     fn extract_toc(&self) -> Result<Toc, CambiaError> {
-        let entries: Vec<TocEntry> = self.tracks().iter().filter_map(|track| {
-            let start = track.optional_match::<u32>(&START_LSN)?;
-            let end = track.optional_match::<u32>(&END_LSN)?;
-            let duration = track.string_match(&DURATION);
-            let length = if duration.is_empty() { Time::from_ss("0") } else { Time::from_h_mm_ss(&duration) }.ok()?;
-            Some(TocEntry::new(
-                u32::from(track.num),
-                Time::from_frames(start),
-                length,
-                start,
-                end,
-            ))
-        }).collect();
+        let entries: Vec<TocEntry> = self
+            .tracks()
+            .iter()
+            .filter_map(|track| {
+                let start = track.optional_match::<u32>(&START_LSN)?;
+                let end = track.optional_match::<u32>(&END_LSN)?;
+                let duration = track.string_match(&DURATION);
+                let length = if duration.is_empty() {
+                    Time::from_ss("0")
+                } else {
+                    Time::from_h_mm_ss(&duration)
+                }
+                .ok()?;
+                Some(TocEntry::new(
+                    u32::from(track.num),
+                    Time::from_frames(start),
+                    length,
+                    start,
+                    end,
+                ))
+            })
+            .collect();
 
         Ok(Toc::new(TocRaw::new(entries)))
     }
 
     fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
-        self.tracks().iter().map(|track| track.parse_track()).collect()
+        self.tracks()
+            .iter()
+            .map(|track| track.parse_track())
+            .collect()
     }
 }
 
@@ -249,9 +293,11 @@ impl CyanRipParserTrack {
 
     fn optional_match<T>(&self, regex: &Regex) -> Option<T>
     where
-        T: FromStr, {
+        T: FromStr,
+    {
         regex.captures(&self.raw).and_then(|val| {
-            val.name("value").and_then(|v| v.as_str().trim().parse::<T>().ok())
+            val.name("value")
+                .and_then(|v| v.as_str().trim().parse::<T>().ok())
         })
     }
 }
@@ -291,7 +337,9 @@ impl TrackExtractor for CyanRipParserTrack {
 
     fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
         let captures = PREGAP.captures(&self.raw);
-        captures.map(|captures| Time::from_h_mm_ss(captures.name("time").unwrap().as_str())).transpose()
+        captures
+            .map(|captures| Time::from_h_mm_ss(captures.name("time").unwrap().as_str()))
+            .transpose()
     }
 
     fn extract_gain(&self) -> Option<f64> {
@@ -311,33 +359,49 @@ impl TrackExtractor for CyanRipParserTrack {
         let state = self.string_match(&AR_STATUS);
         let disabled = state.starts_with("disabled");
         let found = state.starts_with("found") || state.starts_with("disc found");
-        let status_confidence = AR_STATUS_CONFIDENCE.captures(&state).and_then(|captures| captures[1].parse::<u32>().ok());
+        let status_confidence = AR_STATUS_CONFIDENCE
+            .captures(&state)
+            .and_then(|captures| captures[1].parse::<u32>().ok());
 
-        Ok(AR_SIGNS.captures_iter(&self.raw).map(|sign_line| {
-            let sign = sign_line["sign"].to_uppercase();
-            let rest = &sign_line["rest"];
+        Ok(AR_SIGNS
+            .captures_iter(&self.raw)
+            .map(|sign_line| {
+                let sign = sign_line["sign"].to_uppercase();
+                let rest = &sign_line["rest"];
 
-            let (status, matching) = match AR_FOUND.captures(rest) {
-                // v0.6.0 reported confidence once on the status line instead
-                Some(ar_f_raw) => (AccurateRipStatus::Match, ar_f_raw.get(1).and_then(|cm| cm.as_str().parse::<u32>().ok()).or(status_confidence)),
-                None if disabled => (AccurateRipStatus::Disabled, None),
-                // An unannotated checksum means the other version matched
-                None if found => (AccurateRipStatus::Mismatch, None),
-                None => (AccurateRipStatus::NotFound, None),
-            };
+                let (status, matching) = match AR_FOUND.captures(rest) {
+                    // v0.6.0 reported confidence once on the status line instead
+                    Some(ar_f_raw) => (
+                        AccurateRipStatus::Match,
+                        ar_f_raw
+                            .get(1)
+                            .and_then(|cm| cm.as_str().parse::<u32>().ok())
+                            .or(status_confidence),
+                    ),
+                    None if disabled => (AccurateRipStatus::Disabled, None),
+                    // An unannotated checksum means the other version matched
+                    None if found => (AccurateRipStatus::Mismatch, None),
+                    None => (AccurateRipStatus::NotFound, None),
+                };
 
-            let offset_sign = match status {
-                AccurateRipStatus::Match => sign.clone(),
-                _ => AR_DB_SIGN.captures(rest).map(|db| format!("{:0>8}", db[1].to_uppercase())).unwrap_or_default(),
-            };
+                let offset_sign = match status {
+                    AccurateRipStatus::Match => sign.clone(),
+                    _ => AR_DB_SIGN
+                        .captures(rest)
+                        .map(|db| format!("{:0>8}", db[1].to_uppercase()))
+                        .unwrap_or_default(),
+                };
 
-            AccurateRipUnit::new(
-                sign_line["version"].parse::<u8>().ok(),
-                sign,
-                offset_sign,
-                matching.map(|cm| AccurateRipConfidence::new(Some(cm), None, AccurateRipOffset::Same)),
-                status,
-            )
-        }).collect())
+                AccurateRipUnit::new(
+                    sign_line["version"].parse::<u8>().ok(),
+                    sign,
+                    offset_sign,
+                    matching.map(|cm| {
+                        AccurateRipConfidence::new(Some(cm), None, AccurateRipOffset::Same)
+                    }),
+                    status,
+                )
+            })
+            .collect())
     }
 }

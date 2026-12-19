@@ -7,7 +7,12 @@ pub struct DriveEntry {
 }
 
 impl DriveEntry {
-    pub fn new(name: String, offset: Option<i16>, submission_count: Option<i32>, percentage_agree: Option<f64>) -> Self {
+    pub fn new(
+        name: String,
+        offset: Option<i16>,
+        submission_count: Option<i32>,
+        percentage_agree: Option<f64>,
+    ) -> Self {
         DriveEntry {
             name,
             offset,

@@ -1,10 +1,20 @@
 use simple_text_decode::DecodedText;
 
-use crate::{error::CambiaError, translate::TranslatorCombined, extract::{Ripper, Extractor, Quartet, ReadMode, Gap, TrackExtractor}, track::{TrackEntry, TestAndCopy}, toc::{TocEntry, Toc, TocRaw}, util::Time};
+use crate::{
+    error::CambiaError,
+    extract::{Extractor, Gap, Quartet, ReadMode, Ripper, TrackExtractor},
+    toc::{Toc, TocEntry, TocRaw},
+    track::{TestAndCopy, TrackEntry},
+    translate::TranslatorCombined,
+    util::Time,
+};
 
-use super::{eac_parser::EacParserSingle, ParsedLog, ParsedLogCombined, ParserCombined, Parser, IntegrityChecker, ParserTrack};
+use super::{
+    eac_parser::EacParserSingle, IntegrityChecker, ParsedLog, ParsedLogCombined, Parser,
+    ParserCombined, ParserTrack,
+};
 
-use regex::{Regex, Captures};
+use regex::{Captures, Regex};
 
 lazy_static! {
     static ref RIPPER_VERSION: Regex = Regex::new(r"CUERipper v(.+) Copyright").unwrap();
@@ -39,19 +49,18 @@ pub struct CueRipperParserTrack<'a> {
 
 impl CueRipperParser {
     pub fn new(encoded_log: DecodedText) -> Self {
-        CueRipperParser {
-            encoded_log,
-        }
+        CueRipperParser { encoded_log }
     }
 }
 
 impl ParserCombined for CueRipperParser {
-    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {        
-        let parsed_logs: Vec<ParsedLog> = vec![CueRipperParserSingle::new(self.encoded_log.text.trim().to_owned()).parse()?];
+    fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
+        let parsed_logs: Vec<ParsedLog> =
+            vec![CueRipperParserSingle::new(self.encoded_log.text.trim().to_owned()).parse()?];
 
         Ok(ParsedLogCombined {
             parsed_logs,
-            encoding: self.encoded_log.orig_encoding.to_string()
+            encoding: self.encoded_log.orig_encoding.to_string(),
         })
     }
 }
@@ -64,7 +73,11 @@ impl TranslatorCombined for CueRipperParser {
 
 impl<'a> CueRipperParserTrack<'a> {
     fn new(filename: String, pregap: Captures<'a>, peak_crc: Option<Captures<'a>>) -> Self {
-        Self { filename, pregap, peak_crc }
+        Self {
+            filename,
+            pregap,
+            peak_crc,
+        }
     }
 }
 
@@ -88,7 +101,7 @@ impl Parser for CueRipperParserSingle {
                 eac_variant.checksum = self.get_checksum();
                 eac_variant.id3_enabled = self.extract_id3_enabled();
                 eac_variant
-            },
+            }
             None => ParsedLog {
                 ripper: self.extract_ripper(),
                 ripper_version: self.extract_ripper_version(),
@@ -128,7 +141,12 @@ impl Extractor for CueRipperParserSingle {
     fn extract_ripper_version(&self) -> String {
         let captures = RIPPER_VERSION.captures(&self.log);
         match captures {
-            Some(captures) => captures.get(1).unwrap().as_str().trim_start_matches('V').to_string(),
+            Some(captures) => captures
+                .get(1)
+                .unwrap()
+                .as_str()
+                .trim_start_matches('V')
+                .to_string(),
             None => String::from("Unknown"),
         }
     }
@@ -154,14 +172,19 @@ impl Extractor for CueRipperParserSingle {
         let captures = READ_MODE.captures(&self.log);
         match captures {
             Some(captures) => {
-                let value = captures.get(2).unwrap().as_str().parse::<i8>().unwrap_or(-1);
+                let value = captures
+                    .get(2)
+                    .unwrap()
+                    .as_str()
+                    .parse::<i8>()
+                    .unwrap_or(-1);
                 match value {
                     0 => ReadMode::Burst,
                     1 => ReadMode::Secure,
                     2 => ReadMode::Paranoid,
                     _ => ReadMode::Unknown,
                 }
-            },
+            }
             None => ReadMode::Unknown,
         }
     }
@@ -179,7 +202,7 @@ impl Extractor for CueRipperParserSingle {
         let mut entries: Vec<TocEntry> = Vec::new();
         let captures_all = TOC.captures_iter(&self.log);
 
-        for captures in captures_all  {
+        for captures in captures_all {
             entries.push(TocEntry::new(
                 str::parse(&captures["track"]).unwrap(),
                 Time::from_mm_ss(&captures["start"])?,
@@ -206,7 +229,7 @@ impl Extractor for CueRipperParserSingle {
                     None => String::new(),
                 },
                 pregap,
-                peak_crc_all.next()
+                peak_crc_all.next(),
             );
             tracks.push(track_parser.parse_track()?);
         }
@@ -230,7 +253,12 @@ impl<'a> ParserTrack for CueRipperParserTrack<'a> {}
 impl<'a> TrackExtractor for CueRipperParserTrack<'a> {
     fn extract_num(&self) -> u8 {
         match &self.peak_crc {
-            Some(c) => c.name("track").unwrap().as_str().parse::<u8>().unwrap_or_default(),
+            Some(c) => c
+                .name("track")
+                .unwrap()
+                .as_str()
+                .parse::<u8>()
+                .unwrap_or_default(),
             None => u8::default(),
         }
     }
@@ -240,18 +268,27 @@ impl<'a> TrackExtractor for CueRipperParserTrack<'a> {
     }
 
     fn extract_filenames(&self) -> Vec<String> {
-        if self.filename.is_empty() { Vec::new() } else { vec![self.filename.clone()] }
+        if self.filename.is_empty() {
+            Vec::new()
+        } else {
+            vec![self.filename.clone()]
+        }
     }
 
     fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
         Ok(match &self.peak_crc {
-            Some(c) => c.name("peak").map(|v| v.as_str().parse::<f64>().unwrap() / 100.0),
+            Some(c) => c
+                .name("peak")
+                .map(|v| v.as_str().parse::<f64>().unwrap() / 100.0),
             None => None,
         })
     }
 
     fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
-        self.pregap.name("pregap").map(|v| Time::from_mm_ss_cs(v.as_str())).transpose()
+        self.pregap
+            .name("pregap")
+            .map(|v| Time::from_mm_ss_cs(v.as_str()))
+            .transpose()
     }
 
     fn extract_test_and_copy(&self) -> TestAndCopy {

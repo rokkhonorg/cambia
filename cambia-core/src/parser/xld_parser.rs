@@ -1,16 +1,33 @@
 mod sha256custom;
 
-use std::{collections::{HashMap, HashSet}, iter::zip, str::FromStr};
+use std::{
+    collections::{HashMap, HashSet},
+    iter::zip,
+    str::FromStr,
+};
 
+use base64::{
+    alphabet::Alphabet, engine::general_purpose::PAD, engine::GeneralPurpose, Engine as _,
+};
 use regex::{Regex, RegexBuilder};
-use base64::{Engine as _, engine::GeneralPurpose, engine::general_purpose::PAD, alphabet::Alphabet};
 
-use crate::{error::CambiaError, extract::{Extractor, Gap, MediaType, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{AccurateRipConfidence, AccurateRipConfidenceTotal, AccurateRipOffset, AccurateRipUnit, TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange}, translate::{Translator, TranslatorCombined}, util::{parse_value, Time}};
+use crate::{
+    error::CambiaError,
+    extract::{Extractor, Gap, MediaType, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor},
+    integrity::IntegrityChecker,
+    toc::{Toc, TocEntry, TocRaw},
+    track::{
+        AccurateRipConfidence, AccurateRipConfidenceTotal, AccurateRipOffset, AccurateRipUnit,
+        TestAndCopy, TrackEntry, TrackError, TrackErrorData, TrackErrorRange,
+    },
+    translate::{Translator, TranslatorCombined},
+    util::{parse_value, Time},
+};
 use simple_text_decode::DecodedText;
 
 use self::sha256custom::Sha256Custom;
 
-use super::{Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
+use super::{ParsedLog, ParsedLogCombined, Parser, ParserCombined, ParserTrack};
 
 lazy_static! {
     static ref RIPPER_VERSION: Regex = Regex::new(r"X Lossless Decoder version (.+)").unwrap();
@@ -31,7 +48,7 @@ lazy_static! {
 
     static ref CHECKSUM: Regex = Regex::new(r"\n-----BEGIN XLD SIGNATURE-----\n(.+)\n-----END XLD SIGNATURE-----").unwrap();
     static ref TOC: Regex = Regex::new(r"\s+(?P<track>\d+)\s+\|\s+(?P<start>[0-9:\.]+)\s+\|\s+(?P<length>[0-9:\.]+)\s+\|\s+(?P<start_sector>\d+)\s+\|\s+(?P<end_sector>\d+)").unwrap();
-    
+
     static ref TRACKS: Regex = RegexBuilder::new(r"^Track \d+\s+(Filename|Pre-gap length)").multi_line(true).build().unwrap();
     static ref LOG_EOF: Regex = Regex::new(r"((No|Some) (errors|inconsistencies) (occurred|found)\s+)?End of status report").unwrap();
 
@@ -67,9 +84,7 @@ struct XldParserSingle {
 
 impl XldParser {
     pub fn new(encoded_log: DecodedText) -> XldParser {
-        XldParser {
-            encoded_log,
-        }
+        XldParser { encoded_log }
     }
 }
 
@@ -99,7 +114,7 @@ impl XldParserSingle {
                     "OK" => Quartet::True,
                     _ => Quartet::Unknown,
                 }
-            },
+            }
             None => Quartet::Unknown,
         }
     }
@@ -107,11 +122,12 @@ impl XldParserSingle {
 
 impl ParserCombined for XldParser {
     fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
-        let parsed_logs: Vec<ParsedLog> = vec![XldParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
+        let parsed_logs: Vec<ParsedLog> =
+            vec![XldParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
         Ok(ParsedLogCombined {
             parsed_logs,
-            encoding: self.encoded_log.orig_encoding.to_string()
+            encoding: self.encoded_log.orig_encoding.to_string(),
         })
     }
 }
@@ -146,14 +162,16 @@ impl Extractor for XldParserSingle {
                     Some(s) => ReleaseInfo::new(s.0.trim().to_owned(), s.1.trim().to_owned()),
                     None => ReleaseInfo::default(),
                 }
-            },
+            }
             None => ReleaseInfo::default(),
         }
     }
 
     fn extract_read_offset(&self) -> Result<Option<i16>, CambiaError> {
         let captures = READ_OFFSET_CORRECTION.captures(&self.translated_log);
-        captures.map(|captures| parse_value(&captures[2])).transpose()
+        captures
+            .map(|captures| parse_value(&captures[2]))
+            .transpose()
     }
 
     fn extract_language(&self) -> String {
@@ -178,7 +196,7 @@ impl Extractor for XldParserSingle {
                     "CD-Recordable" => MediaType::CDR,
                     _ => MediaType::Other,
                 }
-            },
+            }
             None => MediaType::Unknown,
         }
     }
@@ -223,7 +241,7 @@ impl Extractor for XldParserSingle {
                     paranoid if paranoid.contains("CDParanoia") => ReadMode::Paranoid,
                     _ => ReadMode::Unknown,
                 }
-            },
+            }
             None => match legacy_captures {
                 Some(legacy_captures) => {
                     let legacy_value = legacy_captures.get(2).unwrap().as_str();
@@ -231,7 +249,7 @@ impl Extractor for XldParserSingle {
                         paranoid if paranoid.contains("YES") => ReadMode::Paranoid,
                         _ => ReadMode::Burst,
                     }
-                },
+                }
                 None => ReadMode::Unknown,
             },
         }
@@ -248,7 +266,7 @@ impl Extractor for XldParserSingle {
                     "Analyzed, Appended" => Gap::Append,
                     _ => Gap::Unknown,
                 }
-            },
+            }
             None => Gap::Unknown,
         }
     }
@@ -263,18 +281,18 @@ impl Extractor for XldParserSingle {
 
                 for filename in value.lines() {
                     let extension = std::path::Path::new(filename.trim())
-                                                .extension()
-                                                .unwrap_or_default()
-                                                .to_str()
-                                                .unwrap_or_default()
-                                                .to_ascii_lowercase();
+                        .extension()
+                        .unwrap_or_default()
+                        .to_str()
+                        .unwrap_or_default()
+                        .to_ascii_lowercase();
                     if !extension.is_empty() {
                         set.insert(extension);
                     }
                 }
 
                 set.into_iter().collect()
-            },
+            }
             None => Vec::new(),
         }
     }
@@ -283,7 +301,7 @@ impl Extractor for XldParserSingle {
         let mut entries: Vec<TocEntry> = Vec::new();
         let captures_all = TOC.captures_iter(&self.translated_log);
 
-        for captures in captures_all  {
+        for captures in captures_all {
             entries.push(TocEntry::new(
                 parse_value(&captures["track"])?,
                 Time::from_mm_ss(&captures["start"])?,
@@ -318,7 +336,13 @@ impl Extractor for XldParserSingle {
                 }
 
                 if idx > 0 {
-                    tracks.push(XldParserTrack::new(is_range, self.translated_log[prev_start..start].trim().to_owned()).parse_track()?);
+                    tracks.push(
+                        XldParserTrack::new(
+                            is_range,
+                            self.translated_log[prev_start..start].trim().to_owned(),
+                        )
+                        .parse_track()?,
+                    );
                 }
 
                 prev_start = m.start();
@@ -328,7 +352,17 @@ impl Extractor for XldParserSingle {
         }
 
         if prev_start > 0 {
-            tracks.push(XldParserTrack::new(is_range, self.translated_log[prev_start..last_idx].trim().to_owned()).parse_track()?);
+            tracks.push(
+                XldParserTrack::new(
+                    is_range,
+                    self.translated_log
+                        .get(prev_start..last_idx)
+                        .ok_or_else(CambiaError::malformed_log)?
+                        .trim()
+                        .to_owned(),
+                )
+                .parse_track()?,
+            );
         }
 
         Ok(tracks)
@@ -354,17 +388,25 @@ impl IntegrityChecker for XldParserSingle {
 
     fn calculate_checksum(&self) -> String {
         let checksum_stripped = CHECKSUM.replace_all(&self.log, "");
-        let mut hasher = Sha256Custom::new([0x1D95E3A4, 0x06520EF5, 0x3A9CFB75, 0x6104BCAE, 0x09CEDA82, 0xBA55E60B, 0xEAEC16C6, 0xEB19AF15]);
+        let mut hasher = Sha256Custom::new([
+            0x1D95E3A4, 0x06520EF5, 0x3A9CFB75, 0x6104BCAE, 0x09CEDA82, 0xBA55E60B, 0xEAEC16C6,
+            0xEB19AF15,
+        ]);
         let mut utf8bytes = checksum_stripped.as_bytes().to_vec();
 
         let mut enc = hasher.encrypt(&mut utf8bytes);
         enc.push_str("\nVersion=0001");
         let scrambled = Sha256Custom::scramble(&mut enc);
-        
-        let xld_b64_alphabet = Alphabet::new("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._").unwrap();
+
+        let xld_b64_alphabet =
+            Alphabet::new("0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz._")
+                .unwrap();
         let xld_b64_engine = GeneralPurpose::new(&xld_b64_alphabet, PAD);
 
-        xld_b64_engine.encode(scrambled).trim_end_matches('=').to_string()
+        xld_b64_engine
+            .encode(scrambled)
+            .trim_end_matches('=')
+            .to_string()
     }
 }
 
@@ -381,13 +423,18 @@ impl XldParserTrack {
     }
 
     fn optional_match<T: FromStr>(&self, regex: &Regex) -> Result<Option<T>, CambiaError> {
-        regex.captures(&self.raw).map(|val| parse_value(val["value"].trim())).transpose()
+        regex
+            .captures(&self.raw)
+            .map(|val| parse_value(val["value"].trim()))
+            .transpose()
     }
 }
 
 impl TrackExtractor for XldParserTrack {
     fn extract_num(&self) -> u8 {
-        self.string_match(&TRACK_NUMBER).parse::<u8>().unwrap_or_default()
+        self.string_match(&TRACK_NUMBER)
+            .parse::<u8>()
+            .unwrap_or_default()
     }
 
     fn extract_is_range(&self) -> bool {
@@ -411,8 +458,8 @@ impl TrackExtractor for XldParserTrack {
             // FIXME: This is not gonna work with filename linebreaks
             for filename in value.lines().skip(1) {
                 let filename = std::path::Path::new(filename.trim())
-                                            .to_str()
-                                            .unwrap_or_default();
+                    .to_str()
+                    .unwrap_or_default();
                 if !filename.is_empty() {
                     filenames.push(filename.to_owned())
                 }
@@ -428,7 +475,9 @@ impl TrackExtractor for XldParserTrack {
 
     fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
         let captures = PREGAP.captures(&self.raw);
-        captures.map(|captures| Time::from_mm_ss_cs(captures.name("time").unwrap().as_str())).transpose()
+        captures
+            .map(|captures| Time::from_mm_ss_cs(captures.name("time").unwrap().as_str()))
+            .transpose()
     }
 
     fn extract_test_and_copy(&self) -> TestAndCopy {
@@ -443,7 +492,15 @@ impl TrackExtractor for XldParserTrack {
     fn extract_errors(&self) -> Result<TrackError, CambiaError> {
         let captures_all = ERROR.captures_iter(&self.raw);
 
-        let (mut read, mut skip, mut drift, mut dropped, mut duplicated, mut damaged_count, mut inconsistent_count) = (0_u32, 0_u32, 0_u32, 0_u32, 0_u32, 0_u32, 0_u32);
+        let (
+            mut read,
+            mut skip,
+            mut drift,
+            mut dropped,
+            mut duplicated,
+            mut damaged_count,
+            mut inconsistent_count,
+        ) = (0_u32, 0_u32, 0_u32, 0_u32, 0_u32, 0_u32, 0_u32);
         let (mut jitter_generic, mut jitter_edge, mut jitter_atom) = (0_u32, 0_u32, 0_u32);
         let mut missing_samples = false;
 
@@ -455,17 +512,17 @@ impl TrackExtractor for XldParserTrack {
             };
 
             match error_type {
-                "Read error" => { read = count },
-                "Skipped (treated as error)" => { skip = count },
-                "Damaged sector count" => { damaged_count = count },
-                "Jitter error (maybe fixed)" => { jitter_generic = count },
-                "Edge jitter error (maybe fixed)" => { jitter_edge = count },
-                "Atom jitter error (maybe fixed)" => { jitter_atom = count },
-                "Drift error (maybe fixed)" => { drift = count },
-                "Dropped bytes error (maybe fixed)" => { dropped = count },
-                "Duplicated bytes error (maybe fixed)" => { duplicated = count },
-                "Inconsistency in error sectors" => { inconsistent_count = count },
-                "Missing samples" => { missing_samples = true },
+                "Read error" => read = count,
+                "Skipped (treated as error)" => skip = count,
+                "Damaged sector count" => damaged_count = count,
+                "Jitter error (maybe fixed)" => jitter_generic = count,
+                "Edge jitter error (maybe fixed)" => jitter_edge = count,
+                "Atom jitter error (maybe fixed)" => jitter_atom = count,
+                "Drift error (maybe fixed)" => drift = count,
+                "Dropped bytes error (maybe fixed)" => dropped = count,
+                "Duplicated bytes error (maybe fixed)" => duplicated = count,
+                "Inconsistency in error sectors" => inconsistent_count = count,
+                "Missing samples" => missing_samples = true,
                 _ => {}
             }
         }
@@ -476,12 +533,10 @@ impl TrackExtractor for XldParserTrack {
             let positions = ERROR_TIME.captures_iter(c.get(0).unwrap().as_str());
 
             for position in positions {
-                damaged_ranges.push(
-                    TrackErrorRange::new(
-                        Time::from_mm_ss_cs(position.name("time").unwrap().as_str())?,
-                        Time::from_ss("0")?
-                    )
-                );
+                damaged_ranges.push(TrackErrorRange::new(
+                    Time::from_mm_ss_cs(position.name("time").unwrap().as_str())?,
+                    Time::from_ss("0")?,
+                ));
             }
         }
         let damaged_sectors = TrackErrorData::new(damaged_count, damaged_ranges);
@@ -492,49 +547,84 @@ impl TrackExtractor for XldParserTrack {
             let positions = ERROR_TIME.captures_iter(c.get(0).unwrap().as_str());
 
             for position in positions {
-                inconsistent_ranges.push(
-                    TrackErrorRange::new(
-                        Time::from_mm_ss_cs(position.name("time").unwrap().as_str())?,
-                        Time::from_ss("0")?
-                    )
-                );
+                inconsistent_ranges.push(TrackErrorRange::new(
+                    Time::from_mm_ss_cs(position.name("time").unwrap().as_str())?,
+                    Time::from_ss("0")?,
+                ));
             }
         }
         let inconsistent_err_sectors = TrackErrorData::new(inconsistent_count, inconsistent_ranges);
 
-        Ok(TrackError::new_xld(read, skip, jitter_generic, jitter_edge, jitter_atom, drift, dropped, duplicated, damaged_sectors, inconsistent_err_sectors, missing_samples))
+        Ok(TrackError::new_xld(
+            read,
+            skip,
+            jitter_generic,
+            jitter_edge,
+            jitter_atom,
+            drift,
+            dropped,
+            duplicated,
+            damaged_sectors,
+            inconsistent_err_sectors,
+            missing_samples,
+        ))
     }
 
     fn extract_ar_info(&self) -> Result<Vec<AccurateRipUnit>, CambiaError> {
         let mut ars: Vec<AccurateRipUnit> = Vec::new();
-        
+
         if let Some(c) = AR_BLOCK.captures(&self.raw) {
             let ar_raw = c.name("ar").unwrap().as_str();
             let ar_found = AR_FOUND.is_match(ar_raw);
-            
+
             let mut conf_lut: HashMap<u8, AccurateRipConfidence> = HashMap::new();
             if let Some(ar_f_raw) = AR_FOUND.captures(ar_raw) {
                 let confidence_versions = ar_f_raw
-                    .name("version").unwrap().as_str()
+                    .name("version")
+                    .unwrap()
+                    .as_str()
                     .split('+')
-                    .map(|m| m.trim_start_matches(char::is_alphabetic).parse::<u8>().unwrap_or_default())
-                    .collect::<Vec<u8>>().into_iter();
+                    .map(|m| {
+                        m.trim_start_matches(char::is_alphabetic)
+                            .parse::<u8>()
+                            .unwrap_or_default()
+                    })
+                    .collect::<Vec<u8>>()
+                    .into_iter();
                 let confidence_matches = ar_f_raw
-                    .name("cm").unwrap().as_str()
+                    .name("cm")
+                    .unwrap()
+                    .as_str()
                     .split('+')
                     .map(|m| m.parse::<u32>().unwrap_or_default())
-                    .collect::<Vec<u32>>().into_iter();
-                let confidence_total = ar_f_raw.name("ct").map(|t| parse_value(t.as_str())).transpose()?.map(AccurateRipConfidenceTotal::All);
-                let offset = ar_f_raw.name("offset").map_or(Ok(AccurateRipOffset::Same), |t| parse_value(t.as_str()).map(|offset| AccurateRipOffset::Different(Some(offset))))?;
+                    .collect::<Vec<u32>>()
+                    .into_iter();
+                let confidence_total = ar_f_raw
+                    .name("ct")
+                    .map(|t| parse_value(t.as_str()))
+                    .transpose()?
+                    .map(AccurateRipConfidenceTotal::All);
+                let offset = ar_f_raw
+                    .name("offset")
+                    .map_or(Ok(AccurateRipOffset::Same), |t| {
+                        parse_value(t.as_str())
+                            .map(|offset| AccurateRipOffset::Different(Some(offset)))
+                    })?;
                 let conf_zip = zip(confidence_versions, confidence_matches);
 
                 for (v, m) in conf_zip {
-                    conf_lut.insert(v, AccurateRipConfidence::new(Some(m), confidence_total, offset));
+                    conf_lut.insert(
+                        v,
+                        AccurateRipConfidence::new(Some(m), confidence_total, offset),
+                    );
                 }
             }
 
             for sign_line in AR_SIGNS.captures_iter(ar_raw) {
-                let mut version = sign_line.name("version").map(|v| parse_value(v.as_str())).transpose()?;
+                let mut version = sign_line
+                    .name("version")
+                    .map(|v| parse_value(v.as_str()))
+                    .transpose()?;
                 let sign = sign_line.name("sign").unwrap().as_str();
                 let offset_sign = sign_line
                     .name("off_sign")
@@ -560,7 +650,7 @@ impl TrackExtractor for XldParserTrack {
         } else {
             ars.push(AccurateRipUnit::new_disabled());
         }
-        
+
         Ok(ars)
     }
 }

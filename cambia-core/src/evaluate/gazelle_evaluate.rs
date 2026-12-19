@@ -3,12 +3,15 @@ use strum_macros::EnumIter;
 
 use crate::parser::ParsedLog;
 
-use super::{EvaluationUnitScope, EvaluationUnitField, EvaluationUnitData, Evaluator, EvaluationUnit, EvaluationUnitClass};
+use super::{
+    EvaluationUnit, EvaluationUnitClass, EvaluationUnitData, EvaluationUnitField,
+    EvaluationUnitScope, Evaluator,
+};
 
-#[cfg(feature = "red_ev")]
-pub mod red_evaluate;
 #[cfg(feature = "ops_ev")]
 pub mod ops_evaluate;
+#[cfg(feature = "red_ev")]
+pub mod red_evaluate;
 
 pub trait GazelleEvaluator: Evaluator {
     fn deduct(&mut self, data: dyn GazelleDeductionData) -> EvaluationUnit;
@@ -107,25 +110,25 @@ impl GazelleDeductionData for GazelleDeductionFail {
                 EvaluationUnitScope::Release,
                 EvaluationUnitField::Encoding,
                 "Could not detect log encoding, log is corrupt",
-                EvaluationUnitClass::Critical
+                EvaluationUnitClass::Critical,
             ),
             GazelleDeductionFail::UnknownRipper => EvaluationUnitData::new(
                 EvaluationUnitScope::Release,
                 EvaluationUnitField::Ripper,
                 "Unknown log file, could not determine ripper",
-                EvaluationUnitClass::Critical
+                EvaluationUnitClass::Critical,
             ),
             GazelleDeductionFail::WhipperVersionLowerLimit => EvaluationUnitData::new(
                 EvaluationUnitScope::Release,
                 EvaluationUnitField::RipperVersion,
                 "Logs must be produced by whipper 0.7.3+",
-                EvaluationUnitClass::Critical
+                EvaluationUnitClass::Critical,
             ),
             GazelleDeductionFail::CouldNotParseWhipper => EvaluationUnitData::new(
                 EvaluationUnitScope::Release,
                 EvaluationUnitField::Ripper,
                 "Could not parse whipper log",
-                EvaluationUnitClass::Critical
+                EvaluationUnitClass::Critical,
             ),
         }
     }
@@ -379,133 +382,135 @@ impl GazelleDeductionData for GazelleDeductionTrack {
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::Filename,
                 "Could not verify filename, too long",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifyFilenameOrExt => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::Filename,
                 "Could not verify filename or file extension",
-                EvaluationUnitClass::Bad
+                EvaluationUnitClass::Bad,
             ),
             GazelleDeductionTrack::CouldNotVerifyReadErrors => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::Filename,
                 "Could not verify read errors",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifySkippedErrors => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::SkipError,
                 "Could not verify skipped errors",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifyEdgeJitterErrors => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::JitterEdgeError,
                 "Could not verify edge jitter errors",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifyAtomJitterErrors => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::JitterAtomError,
                 "Could not verify atom jitter errors",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifyJitterErrors => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::JitterGenericError,
                 "Could not verify jitter errors",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifyRetrySectorCount => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::MaxRetryCount,
                 "Could not verify retry sector count",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifyDamagedSectorCount => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::DamagedSector,
                 "Could not verify damaged sector count",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifyDriftErrors => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::DriftError,
                 "Could not verify drift errors",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifyDroppedBytesErrors => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::DroppedError,
                 "Could not verify dropped bytes errors",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
             GazelleDeductionTrack::CouldNotVerifyDuplicatedBytesErrors => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::DuplicatedError,
                 "Could not verify duplicated bytes errors",
-                EvaluationUnitClass::Neutral
+                EvaluationUnitClass::Neutral,
             ),
-            GazelleDeductionTrack::CouldNotVerifyInconsistentErrorSectors => EvaluationUnitData::new(
-                EvaluationUnitScope::Track(None),
-                EvaluationUnitField::InconsistentErrorSectors,
-                "Could not verify inconsistent error sectors",
-                EvaluationUnitClass::Neutral
-            ),
+            GazelleDeductionTrack::CouldNotVerifyInconsistentErrorSectors => {
+                EvaluationUnitData::new(
+                    EvaluationUnitScope::Track(None),
+                    EvaluationUnitField::InconsistentErrorSectors,
+                    "Could not verify inconsistent error sectors",
+                    EvaluationUnitClass::Neutral,
+                )
+            }
             GazelleDeductionTrack::SusPositionsFound => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::ReadError,
                 "Suspicious position(s) found",
-                EvaluationUnitClass::Bad
+                EvaluationUnitClass::Bad,
             ),
             GazelleDeductionTrack::TimingProblemsFound => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::JitterGenericError,
                 "Timing problem(s) found",
-                EvaluationUnitClass::Bad
+                EvaluationUnitClass::Bad,
             ),
             GazelleDeductionTrack::MissingSamplesFound => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::DamagedSector,
                 "Missing sample(s) found",
-                EvaluationUnitClass::Bad
+                EvaluationUnitClass::Bad,
             ),
             GazelleDeductionTrack::CopyAborted => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::Abort,
                 "Copy aborted",
-                EvaluationUnitClass::Critical
+                EvaluationUnitClass::Critical,
             ),
             GazelleDeductionTrack::CrcMismatch => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::TestAndCopy,
                 "CRC mismatch",
-                EvaluationUnitClass::Bad
+                EvaluationUnitClass::Bad,
             ),
             GazelleDeductionTrack::ReadErrors(_) => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::ReadError,
                 "Read error",
-                EvaluationUnitClass::Bad
+                EvaluationUnitClass::Bad,
             ),
             GazelleDeductionTrack::SkippedErrors(_) => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::SkipError,
                 "Skipped error",
-                EvaluationUnitClass::Bad
+                EvaluationUnitClass::Bad,
             ),
             GazelleDeductionTrack::InconsistenciesInErrorSectors(_) => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::InconsistentErrorSectors,
                 "Inconsistencies in error sectors detected",
-                EvaluationUnitClass::Bad
+                EvaluationUnitClass::Bad,
             ),
             GazelleDeductionTrack::DamagedSectors(_) => EvaluationUnitData::new(
                 EvaluationUnitScope::Track(None),
                 EvaluationUnitField::DamagedSector,
                 "Damaged sectors",
-                EvaluationUnitClass::Bad
+                EvaluationUnitClass::Bad,
             ),
         }
     }

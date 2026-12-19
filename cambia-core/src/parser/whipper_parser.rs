@@ -1,19 +1,26 @@
 mod whipper_yaml;
 
 use regex::Regex;
-use sha2::{Sha256, Digest};
+use sha2::{Digest, Sha256};
 
-use crate::{error::CambiaError, extract::{Extractor, Gap, MediaType, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor}, integrity::IntegrityChecker, toc::{Toc, TocEntry, TocRaw}, track::{TestAndCopy, TrackEntry}, translate::{Translator, TranslatorCombined}, util::Time};
+use crate::{
+    error::CambiaError,
+    extract::{Extractor, Gap, MediaType, Quartet, ReadMode, ReleaseInfo, Ripper, TrackExtractor},
+    integrity::IntegrityChecker,
+    toc::{Toc, TocEntry, TocRaw},
+    track::{TestAndCopy, TrackEntry},
+    translate::{Translator, TranslatorCombined},
+    util::Time,
+};
 use simple_text_decode::DecodedText;
 
-use self::whipper_yaml::{WhipperLogYaml, WhipperTrackEntry, ReleaseInfoUnion};
+use self::whipper_yaml::{ReleaseInfoUnion, WhipperLogYaml, WhipperTrackEntry};
 
-use super::{Parser, ParsedLog, ParserCombined, ParsedLogCombined, ParserTrack};
+use super::{ParsedLog, ParsedLogCombined, Parser, ParserCombined, ParserTrack};
 
 lazy_static! {
     static ref RIPPER_VERSION: Regex = Regex::new(r"whipper ([a-zA-Z0-9.+]+) .*").unwrap();
     static ref CHECKSUM: Regex = Regex::new(r"\nSHA-256 hash: [a-zA-Z0-9]{64}").unwrap();
-    
     static ref SANITISE_RELEASE: Regex = Regex::new(r"(Release|Album): (.+)").unwrap();
 }
 
@@ -34,9 +41,7 @@ struct WhipperParserTrack<'a> {
 
 impl WhipperParser {
     pub fn new(encoded_log: DecodedText) -> WhipperParser {
-        WhipperParser {
-            encoded_log,
-        }
+        WhipperParser { encoded_log }
     }
 }
 
@@ -47,7 +52,7 @@ impl WhipperParserSingle {
         let yaml_sanitised = SANITISE_RELEASE.replace(&log, "${1}: \"${2}\"");
         let yaml: WhipperLogYaml = serde_yaml::from_str(&yaml_sanitised).unwrap_or_default();
         tracing::debug!("Whipper YAML: {yaml:?}");
-        
+
         WhipperParserSingle {
             log,
             language,
@@ -76,11 +81,12 @@ impl<'a> WhipperParserTrack<'a> {
 
 impl ParserCombined for WhipperParser {
     fn parse_combined(&self) -> Result<ParsedLogCombined, CambiaError> {
-        let parsed_logs: Vec<ParsedLog> = vec![WhipperParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
+        let parsed_logs: Vec<ParsedLog> =
+            vec![WhipperParserSingle::new(self.encoded_log.text.trim().to_string()).parse()?];
 
         Ok(ParsedLogCombined {
             parsed_logs,
-            encoding: self.encoded_log.orig_encoding.to_string()
+            encoding: self.encoded_log.orig_encoding.to_string(),
         })
     }
 }
@@ -97,7 +103,7 @@ impl Extractor for WhipperParserSingle {
     fn extract_ripper(&self) -> Ripper {
         Ripper::Whipper
     }
-    
+
     fn extract_ripper_version(&self) -> String {
         let captures = RIPPER_VERSION.captures(&self.yaml.version);
         match captures {
@@ -114,7 +120,7 @@ impl Extractor for WhipperParserSingle {
                 } else {
                     ReleaseInfo::default()
                 }
-            },
+            }
             ReleaseInfoUnion::ReleaseInfo(r) => r.clone().into(),
         }
     }
@@ -187,9 +193,12 @@ impl Extractor for WhipperParserSingle {
 
     fn extract_tracks(&self) -> Result<Vec<TrackEntry>, CambiaError> {
         let mut tracks: Vec<TrackEntry> = Vec::new();
-        
+
         for (num, track) in &self.yaml.tracks {
-            tracks.push(WhipperParserTrack::new(num.to_owned().try_into().unwrap_or_default(), track).parse_track()?);
+            tracks.push(
+                WhipperParserTrack::new(num.to_owned().try_into().unwrap_or_default(), track)
+                    .parse_track()?,
+            );
         }
 
         Ok(tracks)
@@ -214,7 +223,7 @@ impl IntegrityChecker for WhipperParserSingle {
         // This DOES NOT consider CRLF
         let checksum_stripped = CHECKSUM.replace_all(&self.log, "");
         let mut hasher = Sha256::new();
-        
+
         hasher.update(checksum_stripped.as_bytes());
         let result = hasher.finalize();
 
@@ -234,7 +243,11 @@ impl<'a> TrackExtractor for WhipperParserTrack<'a> {
     }
 
     fn extract_filenames(&self) -> Vec<String> {
-        if self.yaml.filename.is_empty() { Vec::new() } else { vec![self.yaml.filename.clone()] }
+        if self.yaml.filename.is_empty() {
+            Vec::new()
+        } else {
+            vec![self.yaml.filename.clone()]
+        }
     }
 
     fn extract_peak_level(&self) -> Result<Option<f64>, CambiaError> {
@@ -242,11 +255,19 @@ impl<'a> TrackExtractor for WhipperParserTrack<'a> {
     }
 
     fn extract_pregap_length(&self) -> Result<Option<Time>, CambiaError> {
-        self.yaml.pregap.as_deref().map(Time::from_mm_ss_cs).transpose()
+        self.yaml
+            .pregap
+            .as_deref()
+            .map(Time::from_mm_ss_cs)
+            .transpose()
     }
 
     fn extract_extraction_speed(&self) -> Option<f64> {
-        self.yaml.extraction_speed.trim_end_matches(" X").parse::<f64>().ok()
+        self.yaml
+            .extraction_speed
+            .trim_end_matches(" X")
+            .parse::<f64>()
+            .ok()
     }
 
     fn extract_preemphasis(&self) -> Option<bool> {

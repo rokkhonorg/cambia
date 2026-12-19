@@ -1,7 +1,7 @@
-use serde::{Serialize, Deserialize};
+use serde::{Deserialize, Serialize};
 use ts_rs::TS;
 
-use crate::parser::{ParsedLogCombined, ParsedLog};
+use crate::parser::{ParsedLog, ParsedLogCombined};
 #[cfg(feature = "gazelle_ev")]
 pub mod gazelle_evaluate;
 // #[cfg(feature = "cambia_ev")]
@@ -114,8 +114,18 @@ pub trait Evaluator {
 }
 
 impl EvaluationUnitData {
-    pub fn new(scope: EvaluationUnitScope, field: EvaluationUnitField, message: &str, class: EvaluationUnitClass) -> Self {
-        EvaluationUnitData { scope, field, message: message.to_string(), class }
+    pub fn new(
+        scope: EvaluationUnitScope,
+        field: EvaluationUnitField,
+        message: &str,
+        class: EvaluationUnitClass,
+    ) -> Self {
+        EvaluationUnitData {
+            scope,
+            field,
+            message: message.to_string(),
+            class,
+        }
     }
 }
 
@@ -125,13 +135,19 @@ impl EvaluationUnit {
     }
 
     pub fn new_from_u32(unit_score: u32, data: EvaluationUnitData) -> Self {
-        EvaluationUnit { unit_score: unit_score.to_string(), data }
+        EvaluationUnit {
+            unit_score: unit_score.to_string(),
+            data,
+        }
     }
 }
 
 impl Evaluation {
     pub fn new(score: String, evaluation_units: Vec<EvaluationUnit>) -> Self {
-        Evaluation { score, evaluation_units }
+        Evaluation {
+            score,
+            evaluation_units,
+        }
     }
 
     pub fn gazelle_fail(evaluation_units: Vec<EvaluationUnit>) -> Self {
@@ -140,7 +156,15 @@ impl Evaluation {
 }
 
 impl EvaluationCombined {
-    pub fn new(evaluator: EvaluatorType, combined_score: String, evaluations: Vec<Evaluation>) -> Self {
-        EvaluationCombined { evaluator, combined_score, evaluations }
+    pub fn new(
+        evaluator: EvaluatorType,
+        combined_score: String,
+        evaluations: Vec<Evaluation>,
+    ) -> Self {
+        EvaluationCombined {
+            evaluator,
+            combined_score,
+            evaluations,
+        }
     }
 }
