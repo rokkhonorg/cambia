@@ -355,7 +355,11 @@ impl Extractor for XldParserSingle {
             tracks.push(
                 XldParserTrack::new(
                     is_range,
-                    self.translated_log[prev_start..last_idx].trim().to_owned(),
+                    self.translated_log
+                        .get(prev_start..last_idx)
+                        .ok_or_else(CambiaError::malformed_log)?
+                        .trim()
+                        .to_owned(),
                 )
                 .parse_track()?,
             );

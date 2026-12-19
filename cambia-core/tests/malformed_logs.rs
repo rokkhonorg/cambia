@@ -38,6 +38,11 @@ fn malformed_logs_are_rejected() {
             "confidence 191+191/1213",
             "confidence 191+191/99999999999",
         ),
+        (
+            XLD,
+            "End of status report",
+            "End of status report\n\nTrack 01\n    Filename : /a.flac\n",
+        ),
         (WHIPPER, "Start: 00:00:00", "Start: 0"),
         (WHIPPER, "Start: 00:00:00", "Start: 1.5:00:00"),
         (WHIPPER, "Start: 00:00:00", "Start: -1:120:00"),
